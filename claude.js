@@ -8,6 +8,15 @@ module.exports = async (req, res) => {
     return;
   }
 
+  const requiredCode = process.env.ACCESS_PASSWORD;
+  if (requiredCode) {
+    const providedCode = req.headers['x-access-code'];
+    if (providedCode !== requiredCode) {
+      res.status(401).json({ error: 'Invalid or missing access code' });
+      return;
+    }
+  }
+
   const apiKey = process.env.ANTHROPIC_API_KEY;
   if (!apiKey) {
     res.status(500).json({ error: 'ANTHROPIC_API_KEY is not set on the server' });
@@ -25,7 +34,7 @@ module.exports = async (req, res) => {
         'anthropic-version': '2023-06-01'
       },
       body: JSON.stringify({
-        model: 'claude-sonnet-4-6',
+        model: 'claude-sonnet-5',
         max_tokens: max_tokens || 1000,
         system,
         messages
