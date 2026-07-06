@@ -1,0 +1,1896 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TSABA English Assistant — Anglais pratique</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#12233A;
+    --ink-2:#1B3350;
+    --ink-3:#213B5C;
+    --paper:#F2E9D0;
+    --paper-dark:#E4D6AE;
+    --amber:#E2A33D;
+    --amber-dark:#B87F20;
+    --coral:#C1442D;
+    --sage:#6E9B7C;
+    --text-light:#EFE7D3;
+    --text-muted:#9FB0C4;
+    --text-dark:#23201A;
+    --text-dark-muted:#6B6350;
+    --font-display:'Fraunces', serif;
+    --font-body:'IBM Plex Sans', sans-serif;
+    --font-mono:'IBM Plex Mono', monospace;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--ink);
+    color:var(--text-light);
+    font-family:var(--font-body);
+    min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+  }
+  #app{max-width:960px;margin:0 auto;padding:28px 20px 60px;}
+
+  /* ---------- header ---------- */
+  .board{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-end;
+    flex-wrap:wrap;
+    gap:16px;
+    border-bottom:1px solid var(--ink-3);
+    padding-bottom:18px;
+    margin-bottom:20px;
+  }
+  .board h1{
+    font-family:var(--font-display);
+    font-weight:600;
+    font-size:30px;
+    letter-spacing:0.5px;
+    margin:0 0 4px;
+    color:var(--text-light);
+  }
+  .board .sub{
+    font-size:14px;
+    color:var(--text-muted);
+    margin:0;
+  }
+  .stats{
+    display:flex;
+    gap:22px;
+    font-family:var(--font-mono);
+  }
+  .stat{text-align:right;}
+  .stat .num{font-size:22px;font-weight:600;color:var(--amber);font-variant-numeric:tabular-nums;}
+  .stat .lbl{font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--text-muted);}
+
+  /* ---------- tabs ---------- */
+  .tabs{display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap;}
+  .tab-btn{
+    font-family:var(--font-mono);font-size:12px;letter-spacing:0.5px;text-transform:uppercase;
+    background:var(--ink-2);border:1px solid var(--ink-3);color:var(--text-muted);
+    padding:8px 14px;border-radius:20px;cursor:pointer;
+  }
+  .tab-btn.active{background:var(--amber);color:#3A2503;border-color:var(--amber);}
+
+  /* ---------- scenario grid ---------- */
+  .grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(260px,1fr));
+    gap:18px;
+  }
+  .pass{
+    background:var(--paper);
+    color:var(--text-dark);
+    border-radius:10px;
+    position:relative;
+    cursor:pointer;
+    overflow:hidden;
+    transition:transform .15s ease, box-shadow .15s ease;
+    border:1px solid var(--paper-dark);
+  }
+  .pass:hover{transform:translateY(-3px);box-shadow:0 10px 24px rgba(0,0,0,0.35);}
+  .pass:focus-visible{outline:2px solid var(--amber);outline-offset:2px;}
+  .pass-main{padding:16px 18px 14px;}
+  .pass-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;}
+  .pass-icon{
+    width:34px;height:34px;border-radius:8px;
+    background:var(--ink);color:var(--amber);
+    display:flex;align-items:center;justify-content:center;flex-shrink:0;
+  }
+  .pass-icon svg{width:19px;height:19px;}
+  .pass-code{font-family:var(--font-mono);font-size:11px;color:var(--text-dark-muted);text-align:right;}
+  .pass-title{font-family:var(--font-display);font-size:19px;font-weight:600;margin:10px 0 2px;}
+  .pass-role{font-size:12.5px;color:var(--text-dark-muted);margin:0;}
+  .perf{
+    height:0;border-top:2px dashed var(--paper-dark);
+    margin:0 -1px;position:relative;
+  }
+  .perf::before,.perf::after{
+    content:"";position:absolute;top:-8px;width:16px;height:16px;
+    border-radius:50%;background:var(--ink);
+  }
+  .perf::before{left:-9px;}
+  .perf::after{right:-9px;}
+  .pass-stub{
+    padding:10px 18px 14px;
+    display:flex;justify-content:space-between;align-items:center;
+  }
+  .status-tag{
+    font-family:var(--font-mono);
+    font-size:10.5px;letter-spacing:0.5px;text-transform:uppercase;
+    padding:3px 8px;border-radius:4px;
+  }
+  .status-not_started{background:var(--paper-dark);color:var(--text-dark-muted);}
+  .status-in_progress{background:#E7C98A;color:#5A3E0C;}
+  .status-completed{background:var(--sage);color:#173420;}
+  .barcode{display:flex;gap:2px;align-items:flex-end;height:16px;}
+  .barcode span{width:2px;background:var(--text-dark-muted);opacity:.55;}
+  .stamp{
+    position:absolute;top:12px;right:14px;
+    border:2px solid var(--coral);color:var(--coral);
+    border-radius:50%;width:56px;height:56px;
+    display:flex;align-items:center;justify-content:center;
+    font-family:var(--font-mono);font-size:9px;font-weight:600;
+    text-transform:uppercase;text-align:center;line-height:1.2;
+    transform:rotate(-14deg);
+    background:rgba(193,68,45,0.06);
+  }
+
+  /* ---------- scenario detail ---------- */
+  .back-btn{
+    background:none;border:none;color:var(--text-muted);
+    font-family:var(--font-body);font-size:13.5px;cursor:pointer;
+    display:flex;align-items:center;gap:6px;padding:0;margin-bottom:16px;
+  }
+  .back-btn:hover{color:var(--amber);}
+  .detail-head{
+    display:flex;justify-content:space-between;align-items:center;
+    margin-bottom:18px;flex-wrap:wrap;gap:10px;
+  }
+  .detail-head h2{
+    font-family:var(--font-display);font-size:24px;font-weight:600;margin:0;
+  }
+  .detail-head .role-line{font-size:13px;color:var(--text-muted);margin-top:2px;}
+  .detail-code{font-family:var(--font-mono);font-size:12px;color:var(--text-muted);}
+  .layout{display:grid;grid-template-columns:230px 1fr;gap:18px;}
+  @media (max-width:680px){.layout{grid-template-columns:1fr;}}
+  .panel{
+    background:var(--ink-2);border:1px solid var(--ink-3);
+    border-radius:10px;padding:14px 16px;
+  }
+  .panel h3{
+    font-family:var(--font-mono);font-size:11px;letter-spacing:1px;
+    text-transform:uppercase;color:var(--amber);margin:0 0 10px;
+  }
+  .vocab-item{
+    display:flex;align-items:center;gap:8px;
+    padding:6px 0;border-bottom:1px solid var(--ink-3);font-size:13.5px;
+  }
+  .vocab-item:last-child{border-bottom:none;}
+  .vocab-item input{accent-color:var(--sage);width:15px;height:15px;flex-shrink:0;}
+  .vocab-en{font-weight:500;}
+  .vocab-fr{color:var(--text-muted);}
+  .vocab-item.known .vocab-en, .vocab-item.known .vocab-fr{opacity:0.5;text-decoration:line-through;}
+  .grammar-tip{
+    margin-top:14px;font-size:13px;line-height:1.55;color:var(--text-light);
+  }
+  .grammar-tip .ex{
+    display:block;margin-top:6px;font-family:var(--font-mono);
+    font-size:12px;color:var(--amber);
+  }
+
+  /* ---------- chat ---------- */
+  .chat-panel{display:flex;flex-direction:column;min-height:420px;}
+  .chat-head-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;}
+  .voice-toggle{
+    display:flex;align-items:center;gap:6px;
+    background:var(--ink);border:1px solid var(--ink-3);color:var(--text-muted);
+    border-radius:20px;padding:5px 11px;font-size:11.5px;cursor:pointer;font-family:var(--font-mono);
+  }
+  .voice-toggle.on{color:var(--sage);border-color:var(--sage);}
+  .chat-scroll{
+    flex:1;overflow-y:auto;max-height:440px;
+    display:flex;flex-direction:column;gap:12px;padding-right:4px;
+  }
+  .msg-row{display:flex;}
+  .msg-row.user{justify-content:flex-end;}
+  .bubble{
+    max-width:80%;padding:10px 13px;border-radius:12px;
+    font-size:14px;line-height:1.5;
+  }
+  .bubble.ai{
+    background:var(--paper);color:var(--text-dark);
+    border-bottom-left-radius:3px;display:flex;gap:8px;align-items:flex-start;
+  }
+  .bubble.user{
+    background:transparent;border:1.5px solid var(--amber);color:var(--text-light);
+    border-bottom-right-radius:3px;
+  }
+  .replay-btn{
+    background:none;border:none;color:var(--text-dark-muted);cursor:pointer;
+    flex-shrink:0;padding:0;margin-top:1px;
+  }
+  .replay-btn:hover{color:var(--amber-dark);}
+  .replay-btn svg{width:15px;height:15px;}
+  .correction-tag{
+    display:inline-flex;align-items:center;gap:6px;
+    background:rgba(193,68,45,0.12);border:1px solid var(--coral);
+    color:#F0B9AC;border-radius:8px;padding:8px 11px;
+    font-size:12.5px;margin-bottom:8px;max-width:80%;line-height:1.5;
+  }
+  .correction-tag b{color:var(--coral);font-weight:600;}
+  .chat-input-row{
+    display:flex;gap:8px;margin-top:14px;border-top:1px solid var(--ink-3);padding-top:14px;
+  }
+  .chat-input-row input{
+    flex:1;background:var(--ink);border:1px solid var(--ink-3);
+    color:var(--text-light);border-radius:8px;padding:10px 12px;
+    font-family:var(--font-body);font-size:14px;
+  }
+  .chat-input-row input:focus{outline:none;border-color:var(--amber);}
+  .mic-btn{
+    background:var(--ink);border:1px solid var(--ink-3);color:var(--text-light);
+    border-radius:8px;width:40px;flex-shrink:0;cursor:pointer;display:flex;align-items:center;justify-content:center;
+  }
+  .mic-btn svg{width:17px;height:17px;}
+  .mic-btn.recording{background:var(--coral);border-color:var(--coral);color:#fff;animation:pulse 1.2s infinite;}
+  @keyframes pulse{0%{opacity:1;}50%{opacity:.6;}100%{opacity:1;}}
+  .mic-btn:disabled{opacity:0.35;cursor:not-allowed;}
+  .chat-input-row button.send{
+    background:var(--amber);color:#3A2503;border:none;border-radius:8px;
+    padding:0 18px;font-family:var(--font-body);font-weight:600;font-size:14px;
+    cursor:pointer;
+  }
+  .chat-input-row button.send:disabled{opacity:0.5;cursor:default;}
+  .chat-input-row button.send:hover:not(:disabled){background:var(--amber-dark);}
+  .typing{font-size:12.5px;color:var(--text-muted);font-style:italic;padding-left:2px;min-height:16px;}
+  .row-links{display:flex;justify-content:space-between;align-items:center;margin-top:8px;}
+  .reset-link, .finish-link{
+    background:none;border:none;color:var(--text-muted);font-size:12px;
+    text-decoration:underline;cursor:pointer;padding:0;
+  }
+  .reset-link:hover, .finish-link:hover{color:var(--amber);}
+  .finish-link{color:var(--sage);text-decoration:none;font-weight:600;}
+  .finish-link:disabled{color:var(--text-muted);opacity:.5;cursor:default;text-decoration:underline;}
+
+  /* ---------- exercises ---------- */
+  .ex-wrap{max-width:640px;}
+  .ex-progress{
+    font-family:var(--font-mono);font-size:11px;color:var(--text-muted);
+    letter-spacing:1px;text-transform:uppercase;margin-bottom:10px;
+  }
+  .ex-card{
+    background:var(--ink-2);border:1px solid var(--ink-3);border-radius:12px;
+    padding:20px 22px;
+  }
+  .ex-card h4{font-family:var(--font-display);font-size:17px;margin:0 0 14px;font-weight:600;}
+  .ex-options{display:flex;flex-direction:column;gap:8px;margin-bottom:14px;}
+  .ex-opt{
+    background:var(--ink);border:1px solid var(--ink-3);color:var(--text-light);
+    border-radius:8px;padding:10px 13px;text-align:left;cursor:pointer;font-size:14px;font-family:var(--font-body);
+  }
+  .ex-opt:hover{border-color:var(--amber);}
+  .ex-opt.correct{border-color:var(--sage);background:rgba(110,155,124,0.18);}
+  .ex-opt.wrong{border-color:var(--coral);background:rgba(193,68,45,0.15);}
+  .ex-input-row{display:flex;gap:8px;margin-bottom:12px;}
+  .ex-input-row input{
+    flex:1;background:var(--ink);border:1px solid var(--ink-3);color:var(--text-light);
+    border-radius:8px;padding:10px 12px;font-family:var(--font-body);font-size:14px;
+  }
+  .ex-feedback{font-size:13px;line-height:1.5;padding:10px 12px;border-radius:8px;margin-bottom:12px;}
+  .ex-feedback.good{background:rgba(110,155,124,0.15);color:var(--sage);}
+  .ex-feedback.bad{background:rgba(193,68,45,0.12);color:#F0B9AC;}
+  .ex-target{font-family:var(--font-mono);font-size:15px;color:var(--amber);margin-bottom:14px;}
+  .ex-actions{display:flex;justify-content:space-between;align-items:center;}
+  .ex-btn{
+    background:var(--amber);color:#3A2503;border:none;border-radius:8px;
+    padding:9px 18px;font-weight:600;font-size:13.5px;cursor:pointer;font-family:var(--font-body);
+  }
+  .ex-btn.secondary{background:var(--ink);color:var(--text-light);border:1px solid var(--ink-3);}
+  .ex-summary{text-align:center;padding:26px 0;}
+  .ex-summary .score{font-family:var(--font-display);font-size:38px;color:var(--amber);margin-bottom:6px;}
+
+  /* ---------- grammar tab ---------- */
+  .sublevels{display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap;}
+  .sublevel-btn{
+    font-family:var(--font-mono);font-size:11.5px;letter-spacing:0.5px;text-transform:uppercase;
+    background:transparent;border:1px solid var(--ink-3);color:var(--text-muted);
+    padding:7px 13px;border-radius:6px;cursor:pointer;
+  }
+  .sublevel-btn.active{background:var(--ink-2);color:var(--amber);border-color:var(--amber);}
+  .mode-switch{display:flex;gap:8px;margin-bottom:20px;}
+  .mode-btn{
+    font-family:var(--font-body);font-size:13.5px;font-weight:500;
+    background:var(--ink-2);border:1px solid var(--ink-3);color:var(--text-light);
+    padding:9px 16px;border-radius:8px;cursor:pointer;
+  }
+  .mode-btn.active{background:var(--amber);color:#3A2503;border-color:var(--amber);}
+  .lesson{
+    background:var(--ink-2);border:1px solid var(--ink-3);border-radius:10px;
+    margin-bottom:12px;overflow:hidden;
+  }
+  .lesson-head{
+    display:flex;justify-content:space-between;align-items:center;
+    padding:14px 18px;cursor:pointer;
+  }
+  .lesson-head h4{
+    font-family:var(--font-display);font-size:16.5px;font-weight:600;margin:0;color:var(--text-light);
+  }
+  .lesson-chevron{color:var(--amber);transition:transform .15s ease;font-family:var(--font-mono);}
+  .lesson.open .lesson-chevron{transform:rotate(180deg);}
+  .lesson-body{padding:0 18px 16px;font-size:13.5px;line-height:1.6;color:var(--text-light);}
+  .lesson-body .ex-line{
+    font-family:var(--font-mono);font-size:12.5px;color:var(--amber);
+    background:var(--ink);border-radius:6px;padding:7px 10px;margin-top:6px;
+  }
+  .lesson-body .ex-line .fr{color:var(--text-muted);display:block;font-family:var(--font-body);margin-top:2px;}
+  .conj-controls{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px;}
+  .conj-controls select{
+    background:var(--ink-2);border:1px solid var(--ink-3);color:var(--text-light);
+    border-radius:8px;padding:9px 12px;font-family:var(--font-body);font-size:13.5px;
+  }
+  .conj-table{width:100%;border-collapse:collapse;margin-bottom:22px;}
+  .conj-table td{padding:10px 12px;border-bottom:1px solid var(--ink-3);font-size:14px;}
+  .conj-table td:first-child{color:var(--text-muted);width:38%;}
+  .conj-table td:last-child{font-family:var(--font-mono);color:var(--amber);}
+  .practice-box{background:var(--ink-2);border:1px solid var(--ink-3);border-radius:10px;padding:18px 20px;}
+  .practice-box h3{margin:0 0 12px;}
+  .practice-sentence{font-size:15px;margin-bottom:12px;}
+  .practice-sentence .blank{
+    display:inline-block;min-width:70px;border-bottom:2px dashed var(--amber);
+    color:var(--amber);font-family:var(--font-mono);text-align:center;
+  }
+
+  /* ---------- level banner ---------- */
+  .level-banner{
+    display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;
+    background:var(--ink-2);border:1px solid var(--ink-3);border-radius:10px;
+    padding:12px 16px;margin-bottom:18px;font-size:13.5px;
+  }
+  .level-banner b{color:var(--amber);}
+  .level-banner button{
+    background:var(--amber);color:#3A2503;border:none;border-radius:7px;
+    padding:7px 13px;font-weight:600;font-size:12.5px;cursor:pointer;font-family:var(--font-body);
+  }
+  .level-banner button.secondary{background:transparent;color:var(--text-muted);border:1px solid var(--ink-3);}
+
+  /* ---------- review / flashcards ---------- */
+  .flash-wrap{max-width:520px;margin:0 auto;}
+  .flashcard{
+    background:var(--paper);color:var(--text-dark);border-radius:14px;
+    padding:44px 24px;text-align:center;font-family:var(--font-display);
+    font-size:24px;font-weight:600;cursor:pointer;margin-bottom:16px;min-height:130px;
+    display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px;
+  }
+  .flashcard .fr-side{color:var(--text-dark-muted);font-family:var(--font-body);font-size:15px;font-weight:400;}
+  .flash-actions{display:flex;gap:10px;justify-content:center;}
+  .flash-btn{
+    flex:1;max-width:180px;border:none;border-radius:8px;padding:12px;font-weight:600;
+    cursor:pointer;font-family:var(--font-body);font-size:14px;
+  }
+  .flash-btn.hard{background:rgba(193,68,45,0.18);color:#F0B9AC;}
+  .flash-btn.easy{background:rgba(110,155,124,0.2);color:var(--sage);}
+  .review-empty{text-align:center;color:var(--text-muted);padding:30px 0;}
+  .error-dash{background:var(--ink-2);border:1px solid var(--ink-3);border-radius:10px;padding:16px 18px;margin-top:24px;}
+  .error-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--ink-3);font-size:13.5px;}
+  .error-row:last-child{border-bottom:none;}
+  .error-row .count{font-family:var(--font-mono);color:var(--coral);margin-right:10px;}
+  .error-row button{background:none;border:1px solid var(--ink-3);color:var(--text-muted);border-radius:6px;padding:5px 10px;font-size:11.5px;cursor:pointer;}
+
+  /* ---------- skill items (listening/reading/writing) ---------- */
+  .skill-list{display:flex;flex-direction:column;gap:10px;}
+  .skill-card{
+    background:var(--ink-2);border:1px solid var(--ink-3);border-radius:10px;
+    padding:14px 18px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;
+  }
+  .skill-card:hover{border-color:var(--amber);}
+  .skill-card .lvl-badge{
+    font-family:var(--font-mono);font-size:10px;text-transform:uppercase;color:var(--text-muted);
+    border:1px solid var(--ink-3);padding:2px 8px;border-radius:4px;
+  }
+  .skill-detail{background:var(--ink-2);border:1px solid var(--ink-3);border-radius:12px;padding:20px 22px;}
+  .skill-detail p.passage{font-size:15px;line-height:1.7;margin-bottom:18px;}
+  .writing-textarea{
+    width:100%;min-height:120px;background:var(--ink);border:1px solid var(--ink-3);color:var(--text-light);
+    border-radius:8px;padding:12px;font-family:var(--font-body);font-size:14px;resize:vertical;
+  }
+  .writing-feedback{background:var(--ink);border:1px solid var(--ink-3);border-radius:8px;padding:14px 16px;margin-top:14px;font-size:13.5px;line-height:1.6;}
+  .writing-feedback .corrected{color:var(--amber);font-family:var(--font-mono);margin-bottom:10px;}
+  .score-pill{
+    display:inline-block;background:var(--sage);color:#173420;font-family:var(--font-mono);
+    font-size:12px;padding:3px 10px;border-radius:12px;margin-bottom:8px;
+  }
+
+  .hidden{display:none !important;}
+  a{color:var(--amber);}
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+/* ============ DATA ============ */
+const SCENARIOS = [
+  {
+    id:"restaurant", category:"voyage",
+    title:"Au restaurant", role:"Serveur / Serveuse",
+    code:"RST-114 · GATE A3",
+    icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 2v8a2 2 0 0 0 4 0V2M9 10v12M17 2c-1.5 1.5-2 3-2 5s1 3 2 3 2-1 2-3-.5-3.5-2-5zM17 10v12"/></svg>',
+    opening:"Good evening! Welcome to our restaurant. Table for how many?",
+    persona:"a friendly waiter or waitress at a casual restaurant",
+    vocab:[
+      {en:"menu",fr:"la carte"},{en:"bill",fr:"l'addition"},
+      {en:"to order",fr:"commander"},{en:"starter",fr:"entrée"},
+      {en:"main course",fr:"plat principal"},{en:"dessert",fr:"dessert"},
+      {en:"tip",fr:"pourboire"},{en:"table for two",fr:"table pour deux"}
+    ],
+    grammarTip:"Pour commander poliment, utilise « I would like... » (= je voudrais) plutôt que « I want ».",
+    grammarEx:"I would like a coffee, please.",
+    correctionExercises:[
+      {wrong:"I would like a coffee and a croissant, please.", ok:true, correct:"I would like a coffee and a croissant, please."},
+      {wrong:"She don't want any dessert.", correct:"She doesn't want any dessert."},
+      {wrong:"Can you bring me the bill, please?", ok:true, correct:"Can you bring me the bill, please?"},
+      {wrong:"He are ready to order.", correct:"He is ready to order."}
+    ]
+  },
+  {
+    id:"airport", category:"voyage",
+    title:"À l'aéroport", role:"Agent d'aéroport",
+    code:"APT-207 · GATE C1",
+    icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 16l20-6-4 8-6 1-3 4-1-5-6-2z"/></svg>',
+    opening:"Good morning. Passport and boarding pass, please.",
+    persona:"an airport check-in agent",
+    vocab:[
+      {en:"passport",fr:"passeport"},{en:"luggage",fr:"bagages"},
+      {en:"boarding pass",fr:"carte d'embarquement"},{en:"gate",fr:"porte d'embarquement"},
+      {en:"flight",fr:"vol"},{en:"security",fr:"sécurité"},
+      {en:"customs",fr:"douane"},{en:"delay",fr:"retard"}
+    ],
+    grammarTip:"Pour poser une question simple, on inverse souvent l'auxiliaire et le sujet.",
+    grammarEx:"Do you have your passport?",
+    correctionExercises:[
+      {wrong:"Where is the gate 12?", correct:"Where is gate 12?"},
+      {wrong:"I have two bag.", correct:"I have two bags."},
+      {wrong:"The flight it is delayed.", correct:"The flight is delayed."},
+      {wrong:"Do you have your boarding pass?", ok:true, correct:"Do you have your boarding pass?"}
+    ]
+  },
+  {
+    id:"interview", category:"voyage",
+    title:"Entretien d'embauche", role:"Recruteur / Recruteuse",
+    code:"JOB-330 · GATE B7",
+    icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>',
+    opening:"Thanks for coming in today. Can you tell me about yourself?",
+    persona:"a professional job interviewer",
+    vocab:[
+      {en:"resume / CV",fr:"CV"},{en:"experience",fr:"expérience"},
+      {en:"strengths",fr:"points forts"},{en:"weaknesses",fr:"points faibles"},
+      {en:"skills",fr:"compétences"},{en:"salary",fr:"salaire"},
+      {en:"interview",fr:"entretien"},{en:"team",fr:"équipe"}
+    ],
+    grammarTip:"Pour parler d'une expérience passée liée au présent, utilise le present perfect.",
+    grammarEx:"I have worked in sales for three years.",
+    correctionExercises:[
+      {wrong:"I have three years of experience.", ok:true, correct:"I have three years of experience."},
+      {wrong:"I am working here since 2020.", correct:"I have been working here since 2020."},
+      {wrong:"My biggest weakness is I work too much.", correct:"My biggest weakness is that I work too much."},
+      {wrong:"I like work in team.", correct:"I like working in a team."}
+    ]
+  },
+  {
+    id:"shopping", category:"voyage",
+    title:"Faire du shopping", role:"Vendeur / Vendeuse",
+    code:"SHP-045 · GATE D2",
+    icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 8h12l-1 12H7L6 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>',
+    opening:"Hi there! Can I help you find anything?",
+    persona:"a shop assistant in a clothing store",
+    vocab:[
+      {en:"size",fr:"taille"},{en:"price",fr:"prix"},
+      {en:"fitting room",fr:"cabine d'essayage"},{en:"discount",fr:"réduction"},
+      {en:"receipt",fr:"ticket de caisse"},{en:"refund",fr:"remboursement"},
+      {en:"cash",fr:"espèces"},{en:"card",fr:"carte"}
+    ],
+    grammarTip:"Pour demander poliment un objet ou un service, utilise « Could I...? ».",
+    grammarEx:"Could I try this on, please?",
+    correctionExercises:[
+      {wrong:"Could I try this on, please?", ok:true, correct:"Could I try this on, please?"},
+      {wrong:"How much cost this shirt?", correct:"How much does this shirt cost?"},
+      {wrong:"I want a discount, is it possible?", ok:true, correct:"Is it possible to get a discount?"},
+      {wrong:"Do you have this in more big?", correct:"Do you have this in a bigger size?"}
+    ]
+  },
+  {
+    id:"hotel", category:"voyage",
+    title:"À l'hôtel", role:"Réceptionniste",
+    code:"HTL-582 · GATE A9",
+    icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 20V6M3 12h14a3 3 0 0 1 3 3v5M3 8h4a2 2 0 0 1 2 2v2H3"/></svg>',
+    opening:"Welcome! Do you have a reservation with us?",
+    persona:"a hotel receptionist",
+    vocab:[
+      {en:"reservation",fr:"réservation"},{en:"room",fr:"chambre"},
+      {en:"key",fr:"clé"},{en:"check-in",fr:"arrivée"},
+      {en:"check-out",fr:"départ"},{en:"breakfast",fr:"petit-déjeuner"},
+      {en:"wifi",fr:"wifi"},{en:"floor",fr:"étage"}
+    ],
+    grammarTip:"Pour une action prévue dans le futur proche, utilise « going to ».",
+    grammarEx:"I'm going to stay for three nights.",
+    correctionExercises:[
+      {wrong:"I'm going to stay for three nights.", ok:true, correct:"I'm going to stay for three nights."},
+      {wrong:"What time is breakfast open?", correct:"What time does breakfast open?"},
+      {wrong:"I have a reservation on the name Dupont.", correct:"I have a reservation under the name Dupont."},
+      {wrong:"Where is situated the elevator?", correct:"Where is the elevator?"}
+    ]
+  },
+  {
+    id:"colleague", category:"voyage",
+    title:"Rencontrer un collègue", role:"Nouveau / Nouvelle collègue",
+    code:"WRK-701 · GATE B3",
+    icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="3"/><path d="M5 20c0-3.5 3-6 7-6s7 2.5 7 6"/></svg>',
+    opening:"Hi, I don't think we've met. I'm Sam, I work in marketing.",
+    persona:"a friendly new colleague making small talk at the office",
+    vocab:[
+      {en:"colleague",fr:"collègue"},{en:"meeting",fr:"réunion"},
+      {en:"deadline",fr:"délai"},{en:"project",fr:"projet"},
+      {en:"office",fr:"bureau"},{en:"break",fr:"pause"},
+      {en:"schedule",fr:"emploi du temps"},{en:"boss",fr:"patron / patronne"}
+    ],
+    grammarTip:"Pour se présenter et parler d'habitudes, utilise le présent simple (pas de -ing).",
+    grammarEx:"I work in the marketing team.",
+    correctionExercises:[
+      {wrong:"I work in the marketing team.", ok:true, correct:"I work in the marketing team."},
+      {wrong:"I am agree with you.", correct:"I agree with you."},
+      {wrong:"We have a meeting at 15h.", correct:"We have a meeting at 3 pm."},
+      {wrong:"She working here since March.", correct:"She has been working here since March."}
+    ]
+  },
+  {
+    id:"wake_up", category:"quotidien",
+    title:"Le réveil", role:"Colocataire / famille",
+    code:"DLY-001 · MORNING",
+    icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="5"/><path d="M12 1v3M12 20v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M1 12h3M20 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>',
+    opening:"Morning! Did you sleep well? What are your plans for today?",
+    persona:"a friendly roommate or family member chatting right after waking up",
+    vocab:[
+      {en:"to wake up",fr:"se réveiller"},{en:"alarm clock",fr:"réveil"},
+      {en:"to sleep well",fr:"bien dormir"},{en:"plans",fr:"projets"},
+      {en:"tired",fr:"fatigué(e)"},{en:"cup of coffee",fr:"tasse de café"},
+      {en:"early",fr:"tôt"},{en:"late",fr:"en retard / tard"}
+    ],
+    grammarTip:"Pour parler d'habitudes du matin, utilise le présent simple.",
+    grammarEx:"I usually wake up at seven.",
+    correctionExercises:[
+      {wrong:"I usually wake up at seven.", ok:true, correct:"I usually wake up at seven."},
+      {wrong:"I wake up at 7 o'clock every days.", correct:"I wake up at 7 o'clock every day."},
+      {wrong:"She don't like coffee.", correct:"She doesn't like coffee."},
+      {wrong:"I am very tired this morning.", ok:true, correct:"I am very tired this morning."}
+    ]
+  },
+  {
+    id:"breakfast", category:"quotidien",
+    title:"Le petit-déjeuner", role:"Partenaire / famille",
+    code:"DLY-002 · BREAKFAST",
+    icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 9h13a3 3 0 0 1 0 6H4z"/><path d="M17 9V6M4 9v9"/></svg>',
+    opening:"What would you like for breakfast? Coffee or tea?",
+    persona:"a partner or family member having breakfast together and chatting about the day ahead",
+    vocab:[
+      {en:"breakfast",fr:"petit-déjeuner"},{en:"toast",fr:"tartine grillée"},
+      {en:"jam",fr:"confiture"},{en:"cereal",fr:"céréales"},
+      {en:"orange juice",fr:"jus d'orange"},{en:"hungry",fr:"affamé(e)"},
+      {en:"to pour",fr:"verser"},{en:"schedule",fr:"emploi du temps"}
+    ],
+    grammarTip:"Pour proposer quelque chose, utilise « Would you like...? ».",
+    grammarEx:"Would you like some toast?",
+    correctionExercises:[
+      {wrong:"Would you like some toast?", ok:true, correct:"Would you like some toast?"},
+      {wrong:"I am very hungry this morning.", ok:true, correct:"I am very hungry this morning."},
+      {wrong:"She drink orange juice every morning.", correct:"She drinks orange juice every morning."},
+      {wrong:"What time you leave today?", correct:"What time are you leaving today?"}
+    ]
+  },
+  {
+    id:"commute", category:"quotidien",
+    title:"Dans les transports", role:"Personne rencontrée dans le bus/train",
+    code:"DLY-003 · COMMUTE",
+    icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="16" height="12" rx="2"/><path d="M4 12h16M8 20l-1.5 2M16 20l1.5 2M8 8h.01M16 8h.01"/></svg>',
+    opening:"Excuse me, is this seat free? Nice weather today, isn't it?",
+    persona:"a stranger making small talk next to you on a train or bus",
+    vocab:[
+      {en:"seat",fr:"siège"},{en:"train",fr:"train"},
+      {en:"platform",fr:"quai"},{en:"ticket",fr:"billet"},
+      {en:"crowded",fr:"bondé"},{en:"stop",fr:"arrêt"},
+      {en:"on time",fr:"à l'heure"},{en:"weather",fr:"météo"}
+    ],
+    grammarTip:"Pour les petites phrases de small talk, utilise des question tags.",
+    grammarEx:"Nice weather today, isn't it?",
+    correctionExercises:[
+      {wrong:"Nice weather today, isn't it?", ok:true, correct:"Nice weather today, isn't it?"},
+      {wrong:"This train it is always late.", correct:"This train is always late."},
+      {wrong:"Is this seat free?", ok:true, correct:"Is this seat free?"},
+      {wrong:"How many stop until the center?", correct:"How many stops until the center?"}
+    ]
+  },
+  {
+    id:"lunch_break", category:"quotidien",
+    title:"La pause déjeuner", role:"Ami(e) / collègue",
+    code:"DLY-004 · LUNCH",
+    icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 3v9l6 3"/></svg>',
+    opening:"Hey! Do you want to grab lunch together? I know a great place nearby.",
+    persona:"a close friend or colleague chatting casually during a lunch break",
+    vocab:[
+      {en:"lunch break",fr:"pause déjeuner"},{en:"nearby",fr:"à proximité"},
+      {en:"to grab a bite",fr:"manger un morceau"},{en:"busy",fr:"occupé(e)"},
+      {en:"free",fr:"libre"},{en:"canteen",fr:"cantine"},
+      {en:"takeaway",fr:"à emporter"},{en:"weekend",fr:"week-end"}
+    ],
+    grammarTip:"Pour proposer une activité ensemble, utilise « Do you want to...? » ou « Shall we...? ».",
+    grammarEx:"Do you want to grab lunch together?",
+    correctionExercises:[
+      {wrong:"Do you want to grab lunch together?", ok:true, correct:"Do you want to grab lunch together?"},
+      {wrong:"I am not very hungry today.", ok:true, correct:"I am not very hungry today."},
+      {wrong:"She have a busy day.", correct:"She has a busy day."},
+      {wrong:"What you do this weekend?", correct:"What are you doing this weekend?"}
+    ]
+  },
+  {
+    id:"evening", category:"quotidien",
+    title:"Le soir avant de dormir", role:"Colocataire / partenaire",
+    code:"DLY-005 · EVENING",
+    icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/></svg>',
+    opening:"How was your day? You look a bit tired.",
+    persona:"a partner or roommate winding down together in the evening before bed",
+    vocab:[
+      {en:"tired",fr:"fatigué(e)"},{en:"to relax",fr:"se détendre"},
+      {en:"day",fr:"journée"},{en:"bed",fr:"lit"},
+      {en:"to fall asleep",fr:"s'endormir"},{en:"alarm",fr:"réveil"},
+      {en:"tomorrow",fr:"demain"},{en:"good night",fr:"bonne nuit"}
+    ],
+    grammarTip:"Pour raconter sa journée passée, utilise le prétérit (past simple).",
+    grammarEx:"I had a busy day at work.",
+    correctionExercises:[
+      {wrong:"I had a busy day at work.", ok:true, correct:"I had a busy day at work."},
+      {wrong:"I go to bed early yesterday.", correct:"I went to bed early yesterday."},
+      {wrong:"She is very tired tonight.", ok:true, correct:"She is very tired tonight."},
+      {wrong:"Did you finished the report?", correct:"Did you finish the report?"}
+    ]
+  }
+];
+
+const MIN_TURNS_FOR_EXERCISES = 3;
+
+const LESSONS = {
+  debutant: [
+    { id:'ps', title:'Le présent simple', explanation:"Utilisé pour les habitudes, les faits et les vérités générales. On ajoute -s à la 3e personne du singulier (he/she/it).",
+      examples:[{en:"I work in Paris.", fr:"Je travaille à Paris."},{en:"She works on Mondays.", fr:"Elle travaille le lundi."}] },
+    { id:'pc', title:'Le présent continu (be + -ing)', explanation:"Utilisé pour une action en train de se passer maintenant. Formation : be (am/is/are) + verbe-ing.",
+      examples:[{en:"I am reading a book.", fr:"Je suis en train de lire un livre."},{en:"They are watching TV.", fr:"Ils regardent la télé."}] },
+    { id:'art', title:'Les articles a / an / the', explanation:"« a » devant un son consonne, « an » devant un son voyelle, « the » quand on parle de quelque chose de précis ou déjà connu.",
+      examples:[{en:"I have a dog and an apple.", fr:"J'ai un chien et une pomme."},{en:"The dog is sleeping.", fr:"Le chien dort. (on sait duquel on parle)"}] },
+    { id:'do', title:'Les questions avec do / does', explanation:"Pour poser une question au présent simple, on utilise « do » (I/you/we/they) ou « does » (he/she/it) devant le sujet, suivi du verbe à l'infinitif.",
+      examples:[{en:"Do you speak English?", fr:"Parles-tu anglais ?"},{en:"Does she live here?", fr:"Habite-t-elle ici ?"}] },
+    { id:'past', title:'Le prétérit (past simple)', explanation:"Pour une action terminée dans le passé. Verbes réguliers : + -ed. Beaucoup de verbes courants sont irréguliers et doivent être appris par cœur.",
+      examples:[{en:"I worked yesterday.", fr:"J'ai travaillé hier."},{en:"She went to the market.", fr:"Elle est allée au marché. (go → went)"}] }
+  ],
+  intermediaire: [
+    { id:'pp', title:'Present perfect vs past simple', explanation:"Le present perfect (have/has + participe passé) relie le passé au présent, sans date précise. Le past simple donne une action terminée à un moment précis.",
+      examples:[{en:"I have visited London twice.", fr:"J'ai visité Londres deux fois. (pas de date précise)"},{en:"I visited London in 2019.", fr:"J'ai visité Londres en 2019. (date précise)"}] },
+    { id:'fut', title:'Futur : will vs going to', explanation:"« Going to » pour une intention ou un projet déjà décidé. « Will » pour une décision spontanée ou une prédiction.",
+      examples:[{en:"I'm going to study tonight.", fr:"Je vais étudier ce soir. (déjà prévu)"},{en:"I think it will rain.", fr:"Je pense qu'il va pleuvoir. (prédiction)"}] },
+    { id:'modaux', title:'Les modaux (can, must, should, could)', explanation:"Can = capacité/permission, must = obligation forte, should = conseil, could = possibilité/politesse. Toujours suivis du verbe à l'infinitif sans « to ».",
+      examples:[{en:"You should see a doctor.", fr:"Tu devrais voir un médecin."},{en:"I must finish this today.", fr:"Je dois finir ça aujourd'hui."}] },
+    { id:'comp', title:'Comparatifs et superlatifs', explanation:"Adjectifs courts : +er / +est (fast → faster → fastest). Adjectifs longs : more / most (expensive → more expensive → most expensive).",
+      examples:[{en:"This bag is cheaper than that one.", fr:"Ce sac est moins cher que celui-là."},{en:"It's the most expensive hotel in town.", fr:"C'est l'hôtel le plus cher de la ville."}] },
+    { id:'prep', title:'Prépositions de temps : in / on / at', explanation:"« at » pour une heure précise, « on » pour un jour ou une date, « in » pour un mois, une année ou une période plus longue.",
+      examples:[{en:"I wake up at 7 am.", fr:"Je me réveille à 7h."},{en:"See you on Monday.", fr:"À lundi."},{en:"She was born in 1995.", fr:"Elle est née en 1995."}] }
+  ],
+  avance: [
+    { id:'ppc', title:'Present perfect continuous', explanation:"Have/has + been + verbe-ing : insiste sur la durée d'une action commencée dans le passé et qui continue ou vient de se terminer.",
+      examples:[{en:"I have been working here for five years.", fr:"Je travaille ici depuis cinq ans."},{en:"She's been crying.", fr:"Elle a pleuré (on voit encore les traces)."}] },
+    { id:'cond', title:'Les conditionnels (0, 1, 2)', explanation:"Type 0 : vérité générale (if + présent, présent). Type 1 : futur probable (if + présent, will). Type 2 : hypothèse irréelle (if + prétérit, would).",
+      examples:[{en:"If you heat ice, it melts.", fr:"Si on chauffe la glace, elle fond. (type 0)"},{en:"If I have time, I will call you.", fr:"Si j'ai le temps, je t'appellerai. (type 1)"},{en:"If I were rich, I would travel.", fr:"Si j'étais riche, je voyagerais. (type 2)"}] },
+    { id:'reported', title:'Le discours indirect (reported speech)', explanation:"Quand on rapporte les paroles de quelqu'un, le temps recule généralement d'un cran (présent → passé, present perfect → past perfect...).",
+      examples:[{en:"She said she was tired.", fr:"Elle a dit qu'elle était fatiguée. (« I am tired » à l'origine)"},{en:"He said he would call back.", fr:"Il a dit qu'il rappellerait."}] },
+    { id:'phrasal', title:'Phrasal verbs courants', explanation:"Verbe + particule qui change le sens du verbe de base. Très utilisés à l'oral, à apprendre progressivement en contexte.",
+      examples:[{en:"Can you look after my dog?", fr:"Peux-tu t'occuper de mon chien ?"},{en:"I need to figure out this problem.", fr:"Je dois comprendre ce problème."}] },
+    { id:'relative', title:'Les propositions relatives (who / which / that)', explanation:"« Who » pour les personnes, « which » pour les choses, « that » pour les deux à l'oral courant.",
+      examples:[{en:"The man who called you is my boss.", fr:"L'homme qui t'a appelé est mon patron."},{en:"The book that I bought is great.", fr:"Le livre que j'ai acheté est génial."}] }
+  ]
+};
+
+const VERBS = [
+  { base:'work', past:'worked', participle:'worked', fr:'travailler' },
+  { base:'live', past:'lived', participle:'lived', fr:'vivre / habiter' },
+  { base:'study', past:'studied', participle:'studied', fr:'étudier' },
+  { base:'want', past:'wanted', participle:'wanted', fr:'vouloir' },
+  { base:'be', past:{I:'was',You:'were','He / She / It':'was',We:'were',They:'were'}, participle:'been', fr:'être',
+    pres_forms:{I:'am',You:'are','He / She / It':'is',We:'are',They:'are'} },
+  { base:'have', past:'had', participle:'had', fr:'avoir', pres_forms:{'He / She / It':'has'} },
+  { base:'go', past:'went', participle:'gone', fr:'aller' },
+  { base:'do', past:'did', participle:'done', fr:'faire', pres_forms:{'He / She / It':'does'} },
+  { base:'speak', past:'spoke', participle:'spoken', fr:'parler' },
+  { base:'eat', past:'ate', participle:'eaten', fr:'manger' }
+];
+const PRONOUNS = ['I','You','He / She / It','We','They'];
+const TENSES = [
+  {id:'present_simple', label:'Présent simple'},
+  {id:'present_continuous', label:'Présent continu'},
+  {id:'past_simple', label:'Prétérit'},
+  {id:'present_perfect', label:'Present perfect'},
+  {id:'future_going', label:'Futur : going to'},
+  {id:'future_will', label:'Futur : will'}
+];
+
+const LEITNER_INTERVALS = [0,1,3,7,16,30];
+
+const ERROR_TAGS = {
+  third_person_s: {label:'Le -s à la 3e personne (he/she/it)', level:'debutant', lessonId:'ps'},
+  articles: {label:'Les articles (a / an / the)', level:'debutant', lessonId:'art'},
+  past_tense: {label:'Le prétérit', level:'debutant', lessonId:'past'},
+  question_formation: {label:'La formation des questions', level:'debutant', lessonId:'do'},
+  prepositions: {label:'Les prépositions de temps/lieu', level:'intermediaire', lessonId:'prep'},
+  present_perfect: {label:'Present perfect', level:'intermediaire', lessonId:'pp'},
+  word_order: {label:"L'ordre des mots dans la phrase", level:'intermediaire', lessonId:'modaux'},
+  other: {label:'Autres erreurs', level:null, lessonId:null}
+};
+
+const LEVEL_TEST_POOL = {
+  easy:[
+    { q:"She ___ to work every day.", options:["go","goes","going","gone"], correct:1 },
+    { q:"I ___ a student.", options:["am","is","are","be"], correct:0 },
+    { q:"___ you speak English?", options:["Are","Is","Do","Does"], correct:2 },
+    { q:"Yesterday, I ___ to the cinema.", options:["go","goes","went","going"], correct:2 },
+    { q:"They ___ from Canada.", options:["is","are","am","be"], correct:1 },
+    { q:"___ she like coffee?", options:["Do","Does","Is","Are"], correct:1 }
+  ],
+  medium:[
+    { q:"She ___ living here for five years.", options:["is","has","have","had"], correct:1 },
+    { q:"If it rains, I ___ stay home.", options:["will","would","was","am"], correct:0 },
+    { q:"This bag is ___ than that one.", options:["cheap","cheaper","more cheap","cheapest"], correct:1 },
+    { q:"We ___ to Spain last summer.", options:["go","goes","went","gone"], correct:2 },
+    { q:"You ___ study harder if you want to pass.", options:["should","would","can","might"], correct:0 },
+    { q:"There ___ some milk in the fridge.", options:["is","are","be","was"], correct:0 }
+  ],
+  hard:[
+    { q:"He said he ___ tired.", options:["is","was","be","been"], correct:1 },
+    { q:"By next year, I ___ my studies.", options:["will finish","finished","will have finished","finish"], correct:2 },
+    { q:"I wish I ___ more time.", options:["have","had","has","having"], correct:1 },
+    { q:"The report ___ by the team next week.", options:["will finish","will be finished","finished","is finishing"], correct:1 },
+    { q:"Hardly ___ he arrived when the phone rang.", options:["had","did","has","was"], correct:0 },
+    { q:"If I had known, I ___ differently.", options:["would act","would have acted","will act","acted"], correct:1 }
+  ]
+};
+const TEST_PER_TIER = 3;
+
+const LISTENING_ITEMS = [
+  { id:'l1', level:'debutant', title:"Chez le boulanger",
+    text:"Good morning! I would like two croissants and a baguette, please. That's three euros fifty. Here you are. Thank you, have a nice day!",
+    questions:[
+      { q:"Que commande la personne ?", options:["Un croissant et du pain","Deux croissants et une baguette","Trois baguettes"], correct:1 },
+      { q:"Combien ça coûte ?", options:["Deux euros","Trois euros cinquante","Cinq euros"], correct:1 }
+    ] },
+  { id:'l2', level:'intermediaire', title:"Un appel professionnel",
+    text:"Hi, this is Claire from the marketing team. I'm calling about tomorrow's meeting. Could we move it to 3 pm instead of 10 am? I have a conflict in the morning.",
+    questions:[
+      { q:"Pourquoi Claire appelle-t-elle ?", options:["Pour annuler la réunion","Pour changer l'heure de la réunion","Pour changer de salle"], correct:1 },
+      { q:"À quelle heure veut-elle déplacer la réunion ?", options:["10h","15h","18h"], correct:1 }
+    ] },
+  { id:'l3', level:'avance', title:"Une critique de film",
+    text:"Although the plot was a bit predictable, the acting was outstanding, and the cinematography really captured the mood of the story. I'd still recommend it, especially if you enjoy slow-paced dramas.",
+    questions:[
+      { q:"Que pense la personne du jeu des acteurs ?", options:["Décevant","Exceptionnel","Correct mais sans plus"], correct:1 },
+      { q:"Recommande-t-elle le film ?", options:["Non, pas du tout","Oui, avec une réserve sur le genre","Elle ne se prononce pas"], correct:1 }
+    ] }
+];
+
+const READING_ITEMS = [
+  { id:'r1', level:'debutant', title:"Ma journée",
+    text:"My name is Anna. I wake up at seven. I have breakfast with my family. Then I go to work by bus. I work in an office in the city. In the evening, I cook dinner and watch TV.",
+    questions:[
+      { q:"Comment Anna va-t-elle au travail ?", options:["En voiture","En bus","À pied"], correct:1 },
+      { q:"Que fait-elle le soir ?", options:["Elle fait du sport","Elle cuisine et regarde la télé","Elle sort avec des amis"], correct:1 }
+    ] },
+  { id:'r2', level:'intermediaire', title:"Voyager pas cher",
+    text:"If you want to travel on a budget, booking flights early usually helps. It's also worth comparing prices on different websites before you buy. Staying in hostels or renting a room can save a lot of money compared to hotels.",
+    questions:[
+      { q:"Que faut-il faire tôt selon le texte ?", options:["Faire ses valises","Réserver ses vols","Choisir sa destination"], correct:1 },
+      { q:"Comment économiser sur le logement ?", options:["Dormir dans le train","Hôtel de luxe","Auberges de jeunesse ou location de chambre"], correct:2 }
+    ] },
+  { id:'r3', level:'avance', title:"Le télétravail",
+    text:"While remote work offers flexibility, it also blurs the line between personal and professional life. Many employees report working longer hours than they did in the office, simply because it's harder to switch off at the end of the day.",
+    questions:[
+      { q:"Quel est l'inconvénient principal mentionné ?", options:["Le manque de matériel","La difficulté à déconnecter du travail","Le coût du télétravail"], correct:1 },
+      { q:"Que se passe-t-il souvent pour les horaires ?", options:["Ils travaillent moins","Ils travaillent plus longtemps","Ils ne changent pas"], correct:1 }
+    ] }
+];
+
+const WRITING_PROMPTS = [
+  { id:'w1', level:'debutant', title:"Se présenter", prompt:"Écris 4 à 5 phrases simples pour te présenter : ton nom, où tu habites, ton travail ou tes études, et un loisir que tu aimes.", placeholder:"My name is..." },
+  { id:'w2', level:'intermediaire', title:"Réserver une chambre d'hôtel", prompt:"Écris un court e-mail (5-6 phrases) pour réserver une chambre d'hôtel : dates, type de chambre, une question sur le petit-déjeuner.", placeholder:"Dear Sir or Madam, I would like to..." },
+  { id:'w3', level:'avance', title:"Donner son avis", prompt:"Écris un paragraphe (6-8 phrases) qui donne ton avis sur les avantages et les inconvénients du télétravail.", placeholder:"In my opinion, remote work..." }
+];
+
+let progress = null;
+let currentScenario = null;
+let sending = false;
+let activeTab = 'voyage';
+let voiceEnabled = true;
+let recognition = null;
+let recognizing = false;
+let exSession = null;
+let grammarLevel = 'debutant';
+let grammarMode = 'lecons';
+let openLessons = {};
+let conjVerbId = 'work';
+let conjTenseId = 'present_simple';
+let practiceQuestion = null;
+let reviewSession = null;
+let listeningLevel = 'debutant';
+let readingLevel = 'debutant';
+let writingLevel = 'debutant';
+let openSkillItem = null;
+let levelTestSession = null;
+
+/* ============ STORAGE ============ */
+async function loadProgress(){
+  let p = { scenarios:{}, vocabKnown:{} };
+  try{
+    const raw = localStorage.getItem('progress-data');
+    if(raw) p = JSON.parse(raw);
+  }catch(e){}
+  p.scenarios = p.scenarios || {};
+  p.vocabKnown = p.vocabKnown || {};
+  p.srs = p.srs || {};
+  p.errorTags = p.errorTags || {};
+  p.skillScore = (typeof p.skillScore === 'number') ? p.skillScore : 20;
+  p.levelTestDone = p.levelTestDone || false;
+  return p;
+}
+async function saveProgress(){
+  try{ localStorage.setItem('progress-data', JSON.stringify(progress)); }
+  catch(e){ console.error('save failed', e); }
+}
+function getScenarioState(id){
+  if(!progress.scenarios[id]) progress.scenarios[id] = { status:'not_started', turns:0, messages:[] };
+  return progress.scenarios[id];
+}
+function computeStats(){
+  const total = SCENARIOS.length;
+  const done = Object.values(progress.scenarios).filter(s=>s.status==='completed').length;
+  const vocabCount = Object.keys(progress.srs).length;
+  const due = dueWords().length;
+  return {done, total, vocabCount, due};
+}
+function escapeHtml(str){
+  const d = document.createElement('div');
+  d.textContent = str;
+  return d.innerHTML;
+}
+function slug(str){ return str.replace(/[^a-z0-9]/gi,'').toLowerCase(); }
+
+/* ============ SPACED REPETITION ============ */
+function todayStr(){ return new Date().toISOString().slice(0,10); }
+function addDays(dateStr, days){
+  const d = new Date(dateStr+'T00:00:00');
+  d.setDate(d.getDate()+days);
+  return d.toISOString().slice(0,10);
+}
+function addToSRS(en, fr){
+  if(progress.srs[en]) return;
+  progress.srs[en] = { fr, box:0, due: todayStr() };
+  saveProgress();
+}
+function removeFromSRS(en){
+  delete progress.srs[en];
+  saveProgress();
+}
+function dueWords(){
+  const today = todayStr();
+  return Object.entries(progress.srs).filter(([en,data])=> data.due <= today).map(([en,data])=>({en, fr:data.fr, box:data.box}));
+}
+function reviewAnswer(en, wasEasy){
+  const item = progress.srs[en];
+  if(!item) return;
+  item.box = wasEasy ? Math.min(item.box+1, LEITNER_INTERVALS.length-1) : 0;
+  item.due = addDays(todayStr(), LEITNER_INTERVALS[item.box]);
+  saveProgress();
+}
+
+/* ============ CONTINUOUS LEVEL SCORE ============ */
+function levelFromScore(score){
+  if(score < 35) return 'debutant';
+  if(score < 70) return 'intermediaire';
+  return 'avance';
+}
+function adjustSkillScore(delta){
+  progress.skillScore = Math.max(0, Math.min(100, Math.round((progress.skillScore + delta)*10)/10));
+  saveProgress();
+}
+
+/* ============ SPEECH ============ */
+function speak(text){
+  if(!voiceEnabled) return;
+  if(!('speechSynthesis' in window)) return;
+  try{
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'en-US';
+    u.rate = 0.92;
+    window.speechSynthesis.speak(u);
+  }catch(e){}
+}
+function getRecognitionClass(){
+  return window.SpeechRecognition || window.webkitSpeechRecognition || null;
+}
+function startRecognition(onResult, onError){
+  const Ctor = getRecognitionClass();
+  if(!Ctor){ onError('unsupported'); return; }
+  try{
+    recognition = new Ctor();
+    recognition.lang = 'en-US';
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 1;
+    recognition.onresult = (e)=>{
+      const transcript = e.results[0][0].transcript;
+      onResult(transcript);
+    };
+    recognition.onerror = (e)=> onError(e.error || 'error');
+    recognition.onend = ()=>{ recognizing = false; };
+    recognition.start();
+    recognizing = true;
+  }catch(e){ onError('error'); }
+}
+function stopRecognition(){
+  if(recognition){ try{ recognition.stop(); }catch(e){} }
+  recognizing = false;
+}
+
+/* ============ GRAMMAR / CONJUGATION ============ */
+function thirdPersonS(base){
+  if(/(s|sh|ch|x|z|o)$/.test(base)) return base+'es';
+  if(/[^aeiou]y$/.test(base)) return base.slice(0,-1)+'ies';
+  return base+'s';
+}
+function toIng(base){
+  if(base==='be') return 'being';
+  if(/ie$/.test(base)) return base.slice(0,-2)+'ying';
+  if(/[^aeiou]e$/.test(base)) return base.slice(0,-1)+'ing';
+  return base+'ing';
+}
+function getVerb(id){ return VERBS.find(v=>v.base===id); }
+function presentForm(verb, pronoun){
+  if(verb.pres_forms && verb.pres_forms[pronoun]) return verb.pres_forms[pronoun];
+  if(pronoun==='He / She / It') return thirdPersonS(verb.base);
+  return verb.base;
+}
+function pastForm(verb, pronoun){
+  if(typeof verb.past === 'object') return verb.past[pronoun];
+  return verb.past;
+}
+function conjugate(verb, tenseId, pronoun){
+  const beForm = presentForm(getVerb('be'), pronoun);
+  switch(tenseId){
+    case 'present_simple': return presentForm(verb, pronoun);
+    case 'present_continuous': return `${beForm} ${toIng(verb.base)}`;
+    case 'past_simple': return pastForm(verb, pronoun);
+    case 'present_perfect': {
+      const aux = pronoun==='He / She / It' ? 'has' : 'have';
+      return `${aux} ${verb.participle}`;
+    }
+    case 'future_going': return `${beForm} going to ${verb.base}`;
+    case 'future_will': return `will ${verb.base}`;
+    default: return verb.base;
+  }
+}
+
+function renderGrammarSection(container){
+  container.innerHTML = `
+    <div class="mode-switch">
+      <button class="mode-btn ${grammarMode==='lecons'?'active':''}" id="modeLecons">Leçons</button>
+      <button class="mode-btn ${grammarMode==='conjugaison'?'active':''}" id="modeConj">Conjugaison</button>
+    </div>
+    <div id="grammarContent"></div>
+  `;
+  document.getElementById('modeLecons').addEventListener('click', ()=>{ grammarMode='lecons'; renderHome(); });
+  document.getElementById('modeConj').addEventListener('click', ()=>{ grammarMode='conjugaison'; renderHome(); });
+  const content = document.getElementById('grammarContent');
+  if(grammarMode==='lecons') renderLessons(content);
+  else renderConjugation(content);
+}
+
+function renderLessons(content){
+  const levels = [{id:'debutant',label:'Débutant'},{id:'intermediaire',label:'Intermédiaire'},{id:'avance',label:'Avancé'}];
+  content.innerHTML = `
+    <div class="sublevels">
+      ${levels.map(l=>`<button class="sublevel-btn ${grammarLevel===l.id?'active':''}" data-level="${l.id}">${l.label}</button>`).join('')}
+    </div>
+    <div id="lessonsList"></div>
+  `;
+  content.querySelectorAll('[data-level]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{ grammarLevel = btn.getAttribute('data-level'); renderHome(); });
+  });
+  const list = document.getElementById('lessonsList');
+  const lessons = LESSONS[grammarLevel];
+  list.innerHTML = lessons.map(l=>`
+    <div class="lesson ${openLessons[l.id]?'open':''}" id="lesson-${l.id}">
+      <div class="lesson-head" data-toggle="${l.id}">
+        <h4>${escapeHtml(l.title)}</h4>
+        <span class="lesson-chevron">▾</span>
+      </div>
+      <div class="lesson-body ${openLessons[l.id]?'':'hidden'}">
+        <p>${escapeHtml(l.explanation)}</p>
+        ${l.examples.map(ex=>`<div class="ex-line">${escapeHtml(ex.en)}<span class="fr">${escapeHtml(ex.fr)}</span></div>`).join('')}
+      </div>
+    </div>
+  `).join('');
+  list.querySelectorAll('[data-toggle]').forEach(head=>{
+    head.addEventListener('click', ()=>{
+      const id = head.getAttribute('data-toggle');
+      openLessons[id] = !openLessons[id];
+      renderLessons(content);
+    });
+  });
+}
+
+function renderConjugation(content){
+  const verb = getVerb(conjVerbId);
+  content.innerHTML = `
+    <div class="conj-controls">
+      <select id="verbSelect">
+        ${VERBS.map(v=>`<option value="${v.base}" ${v.base===conjVerbId?'selected':''}>${v.base} (${escapeHtml(v.fr)})</option>`).join('')}
+      </select>
+      <select id="tenseSelect">
+        ${TENSES.map(t=>`<option value="${t.id}" ${t.id===conjTenseId?'selected':''}>${t.label}</option>`).join('')}
+      </select>
+    </div>
+    <table class="conj-table">
+      ${PRONOUNS.map(p=>`<tr><td>${p}</td><td>${escapeHtml(conjugate(verb, conjTenseId, p))}</td></tr>`).join('')}
+    </table>
+    <div class="practice-box">
+      <h3 style="font-family:var(--font-mono);font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--amber);">S'entraîner</h3>
+      <div id="practiceArea"></div>
+    </div>
+  `;
+  document.getElementById('verbSelect').addEventListener('change', (e)=>{ conjVerbId = e.target.value; renderConjugation(content); });
+  document.getElementById('tenseSelect').addEventListener('change', (e)=>{ conjTenseId = e.target.value; renderConjugation(content); });
+  newPracticeQuestion();
+  renderPracticeArea();
+}
+
+function newPracticeQuestion(){
+  const verb = getVerb(conjVerbId);
+  const pronoun = PRONOUNS[Math.floor(Math.random()*PRONOUNS.length)];
+  practiceQuestion = { verb, pronoun, tenseId: conjTenseId, answer: conjugate(verb, conjTenseId, pronoun) };
+}
+
+function renderPracticeArea(){
+  const area = document.getElementById('practiceArea');
+  if(!area) return;
+  const q = practiceQuestion;
+  area.innerHTML = `
+    <p class="practice-sentence">Complète : <b>${q.pronoun}</b> ___ (${escapeHtml(q.verb.base)}) ${q.tenseId==='future_going'||q.tenseId==='future_will' ? 'tomorrow.' : q.tenseId.startsWith('past') ? 'yesterday.' : 'every day.'}</p>
+    <div class="ex-input-row">
+      <input type="text" id="practiceInput" placeholder="Ta réponse...">
+      <button class="ex-btn" id="practiceCheck">Vérifier</button>
+    </div>
+    <div id="practiceFeedback"></div>
+  `;
+  const input = document.getElementById('practiceInput');
+  input.addEventListener('keydown', e=>{ if(e.key==='Enter') checkPractice(); });
+  document.getElementById('practiceCheck').addEventListener('click', checkPractice);
+}
+
+function checkPractice(){
+  const input = document.getElementById('practiceInput');
+  const val = normalizeSentence(input.value);
+  const correct = val === normalizeSentence(practiceQuestion.answer);
+  document.getElementById('practiceFeedback').innerHTML = `<div class="ex-feedback ${correct?'good':'bad'}">${correct? 'Bonne réponse !' : 'La bonne réponse : '+escapeHtml(practiceQuestion.answer)}</div>`;
+  setTimeout(()=>{ newPracticeQuestion(); renderPracticeArea(); }, correct ? 900 : 2200);
+}
+
+/* ============ HOME ============ */
+function renderHome(){
+  currentScenario = null;
+  const stats = computeStats();
+  const app = document.getElementById('app');
+  const levelLabels = {debutant:'Débutant', intermediaire:'Intermédiaire', avance:'Avancé'};
+  const currentLevel = levelFromScore(progress.skillScore);
+  const banner = progress.levelTestDone
+    ? `<div class="level-banner"><span>Ton niveau actuel : <b>${levelLabels[currentLevel]}</b> <span style="color:var(--text-muted);">(mis à jour automatiquement selon tes résultats)</span></span><button class="secondary" id="retakeTestBtn">Refaire le test</button></div>`
+    : `<div class="level-banner"><span>Tu ne connais pas encore ton niveau exact ?</span><button id="takeTestBtn">Faire le test de niveau (2 min)</button></div>`;
+  app.innerHTML = `
+    <div class="board">
+      <div>
+        <h1>TSABA English assistant</h1>
+        <p class="sub">Choisis un scénario et pratique ton anglais en situation réelle.</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><div class="num">${stats.done}/${stats.total}</div><div class="lbl">Scénarios</div></div>
+        <div class="stat"><div class="num">${stats.vocabCount}</div><div class="lbl">En révision</div></div>
+        <div class="stat"><div class="num">${stats.due}</div><div class="lbl">À réviser</div></div>
+      </div>
+    </div>
+    ${banner}
+    <div class="tabs">
+      <button class="tab-btn ${activeTab==='voyage'?'active':''}" id="tabVoyage">Voyage &amp; pro</button>
+      <button class="tab-btn ${activeTab==='quotidien'?'active':''}" id="tabQuotidien">Quotidien</button>
+      <button class="tab-btn ${activeTab==='grammaire'?'active':''}" id="tabGrammaire">Grammaire</button>
+      <button class="tab-btn ${activeTab==='ecouter'?'active':''}" id="tabEcouter">Écouter</button>
+      <button class="tab-btn ${activeTab==='lire'?'active':''}" id="tabLire">Lire</button>
+      <button class="tab-btn ${activeTab==='ecrire'?'active':''}" id="tabEcrire">Écrire</button>
+      <button class="tab-btn ${activeTab==='reviser'?'active':''}" id="tabReviser">Réviser</button>
+    </div>
+    <div id="tabContent"></div>
+  `;
+  document.getElementById('tabVoyage').addEventListener('click', ()=>{ activeTab='voyage'; renderHome(); });
+  document.getElementById('tabQuotidien').addEventListener('click', ()=>{ activeTab='quotidien'; renderHome(); });
+  document.getElementById('tabGrammaire').addEventListener('click', ()=>{ activeTab='grammaire'; renderHome(); });
+  document.getElementById('tabEcouter').addEventListener('click', ()=>{ activeTab='ecouter'; openSkillItem=null; renderHome(); });
+  document.getElementById('tabLire').addEventListener('click', ()=>{ activeTab='lire'; openSkillItem=null; renderHome(); });
+  document.getElementById('tabEcrire').addEventListener('click', ()=>{ activeTab='ecrire'; openSkillItem=null; renderHome(); });
+  document.getElementById('tabReviser').addEventListener('click', ()=>{ activeTab='reviser'; renderHome(); });
+  const takeBtn = document.getElementById('takeTestBtn');
+  if(takeBtn) takeBtn.addEventListener('click', startLevelTest);
+  const retakeBtn = document.getElementById('retakeTestBtn');
+  if(retakeBtn) retakeBtn.addEventListener('click', startLevelTest);
+
+  const tabContent = document.getElementById('tabContent');
+  if(activeTab==='grammaire'){ renderGrammarSection(tabContent); return; }
+  if(activeTab==='ecouter'){ renderSkillTab(tabContent, 'ecouter', LISTENING_ITEMS, listeningLevel, (lv)=>{listeningLevel=lv;}); return; }
+  if(activeTab==='lire'){ renderSkillTab(tabContent, 'lire', READING_ITEMS, readingLevel, (lv)=>{readingLevel=lv;}); return; }
+  if(activeTab==='ecrire'){ renderSkillTab(tabContent, 'ecrire', WRITING_PROMPTS, writingLevel, (lv)=>{writingLevel=lv;}); return; }
+  if(activeTab==='reviser'){ renderReviewTab(tabContent); return; }
+  const filtered = SCENARIOS.filter(s=>s.category===activeTab);
+  tabContent.innerHTML = `<div class="grid">${filtered.map(s=>renderPassCard(s)).join('')}</div>`;
+  filtered.forEach(s=>{
+    document.getElementById('pass-'+s.id).addEventListener('click',()=>openScenario(s.id));
+  });
+}
+
+function renderPassCard(s){
+  const st = getScenarioState(s.id);
+  const bars = Array.from({length:14}).map(()=>`<span style="height:${6+Math.random()*10}px"></span>`).join('');
+  const statusLabel = st.status==='completed' ? 'Validé' : st.status==='in_progress' ? 'En cours' : 'À faire';
+  return `
+    <div class="pass" id="pass-${s.id}" tabindex="0" role="button" aria-label="Ouvrir le scénario ${escapeHtml(s.title)}">
+      ${st.status==='completed' ? '<div class="stamp">VALIDÉ<br>✓</div>' : ''}
+      <div class="pass-main">
+        <div class="pass-top">
+          <div class="pass-icon">${s.icon}</div>
+          <div class="pass-code">${s.code}</div>
+        </div>
+        <p class="pass-title">${escapeHtml(s.title)}</p>
+        <p class="pass-role">${escapeHtml(s.role)}</p>
+      </div>
+      <div class="perf"></div>
+      <div class="pass-stub">
+        <span class="status-tag status-${st.status}">${statusLabel}</span>
+        <div class="barcode">${bars}</div>
+      </div>
+    </div>
+  `;
+}
+
+/* ============ SCENARIO / CHAT ============ */
+function openScenario(id){
+  currentScenario = id;
+  exSession = null;
+  const st = getScenarioState(id);
+  if(st.status==='not_started'){ st.status='in_progress'; saveProgress(); }
+  if(st.messages.length===0){
+    const s = SCENARIOS.find(x=>x.id===id);
+    st.messages.push({role:'assistant', reply:s.opening, correction:null, explanation:null});
+    saveProgress();
+  }
+  renderScenario();
+}
+
+function renderScenario(){
+  const s = SCENARIOS.find(x=>x.id===currentScenario);
+  const st = getScenarioState(s.id);
+  const app = document.getElementById('app');
+  const canFinish = st.turns >= MIN_TURNS_FOR_EXERCISES;
+  app.innerHTML = `
+    <button class="back-btn" id="backBtn">← Retour aux scénarios</button>
+    <div class="detail-head">
+      <div>
+        <h2>${escapeHtml(s.title)}</h2>
+        <div class="role-line">Rôle de Claude : ${escapeHtml(s.role)}</div>
+      </div>
+      <div class="detail-code">${s.code}</div>
+    </div>
+    <div class="layout">
+      <div class="panel">
+        <h3>Vocabulaire</h3>
+        <p style="font-size:11.5px;color:var(--text-muted);margin:-4px 0 10px;">Coche un mot pour l'ajouter à tes révisions.</p>
+        <div id="vocabList">
+          ${s.vocab.map(v=>renderVocabItem(v)).join('')}
+        </div>
+        <div class="grammar-tip">
+          ${escapeHtml(s.grammarTip)}
+          <span class="ex">${escapeHtml(s.grammarEx)}</span>
+        </div>
+      </div>
+      <div class="panel chat-panel">
+        <div class="chat-head-row">
+          <h3 style="margin:0;">Conversation orale</h3>
+          <button class="voice-toggle ${voiceEnabled?'on':''}" id="voiceToggle">${voiceEnabled?'🔊 Vocal activé':'🔈 Vocal coupé'}</button>
+        </div>
+        <div class="chat-scroll" id="chatScroll"></div>
+        <div id="typingIndicator" class="typing"></div>
+        <div class="chat-input-row">
+          <button class="mic-btn" id="micBtn" title="Parler"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 11a7 7 0 0 1-14 0M12 18v4M9 22h6"/></svg></button>
+          <input type="text" id="chatInput" placeholder="Parle ou écris ta réponse en anglais..." autocomplete="off">
+          <button class="send" id="sendBtn">Envoyer</button>
+        </div>
+        <div class="row-links">
+          <button class="reset-link" id="resetBtn">Recommencer</button>
+          <button class="finish-link" id="finishBtn" ${canFinish?'':'disabled'}>Terminer et faire les exercices →</button>
+        </div>
+      </div>
+    </div>
+  `;
+  document.getElementById('backBtn').addEventListener('click', renderHome);
+  document.getElementById('resetBtn').addEventListener('click', resetConversation);
+  document.getElementById('sendBtn').addEventListener('click', handleSend);
+  document.getElementById('finishBtn').addEventListener('click', ()=>{ if(canFinish) startExercises(); });
+  document.getElementById('voiceToggle').addEventListener('click', toggleVoice);
+  document.getElementById('micBtn').addEventListener('click', handleMic);
+  const input = document.getElementById('chatInput');
+  input.addEventListener('keydown', e=>{ if(e.key==='Enter') handleSend(); });
+  if(!getRecognitionClass()){
+    const mic = document.getElementById('micBtn');
+    mic.disabled = true;
+    mic.title = "Reconnaissance vocale non disponible sur ce navigateur";
+  }
+  s.vocab.forEach(v=>{
+    const cb = document.getElementById('vocab-'+slug(v.en));
+    if(cb) cb.addEventListener('change', ()=>{
+      if(cb.checked) addToSRS(v.en, v.fr); else removeFromSRS(v.en);
+      const item = document.getElementById('vocabitem-'+slug(v.en));
+      item.classList.toggle('known', cb.checked);
+    });
+  });
+  renderMessages();
+}
+
+function toggleVoice(){
+  voiceEnabled = !voiceEnabled;
+  if(!voiceEnabled && 'speechSynthesis' in window) window.speechSynthesis.cancel();
+  const btn = document.getElementById('voiceToggle');
+  btn.classList.toggle('on', voiceEnabled);
+  btn.textContent = voiceEnabled ? '🔊 Vocal activé' : '🔈 Vocal coupé';
+}
+
+function handleMic(){
+  const mic = document.getElementById('micBtn');
+  if(recognizing){ stopRecognition(); mic.classList.remove('recording'); return; }
+  mic.classList.add('recording');
+  startRecognition(
+    (transcript)=>{
+      mic.classList.remove('recording');
+      document.getElementById('chatInput').value = transcript;
+    },
+    (err)=>{
+      mic.classList.remove('recording');
+      if(err==='unsupported'){
+        alert("La reconnaissance vocale n'est pas disponible sur ce navigateur. Essaie avec Chrome, ou écris ta réponse.");
+      }else if(err==='not-allowed' || err==='service-not-allowed'){
+        alert("Le micro n'est pas autorisé. Vérifie les permissions du navigateur pour utiliser la reconnaissance vocale.");
+      }
+    }
+  );
+}
+
+function slug2(str){ return slug(str); }
+
+function renderVocabItem(v){
+  const known = !!progress.srs[v.en];
+  return `
+    <div class="vocab-item ${known?'known':''}" id="vocabitem-${slug(v.en)}">
+      <input type="checkbox" id="vocab-${slug(v.en)}" ${known?'checked':''}>
+      <div>
+        <div class="vocab-en">${escapeHtml(v.en)}</div>
+        <div class="vocab-fr">${escapeHtml(v.fr)}</div>
+      </div>
+    </div>
+  `;
+}
+
+function renderMessages(){
+  const st = getScenarioState(currentScenario);
+  const scroll = document.getElementById('chatScroll');
+  scroll.innerHTML = st.messages.map((m,i)=>{
+    if(m.role==='user'){
+      return `<div class="msg-row user"><div class="bubble user">${escapeHtml(m.text)}</div></div>`;
+    }
+    let html = '';
+    if(m.correction){
+      html += `<div class="msg-row"><div class="correction-tag"><span><b>Correction :</b> ${escapeHtml(m.correction)}${m.explanation? ' — '+escapeHtml(m.explanation):''}</span></div></div>`;
+    }
+    html += `<div class="msg-row"><div class="bubble ai">
+      <button class="replay-btn" data-replay="${i}" title="Écouter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 9v6h4l5 5V4L8 9H4z"/><path d="M16 8a5 5 0 0 1 0 8"/></svg></button>
+      <span>${escapeHtml(m.reply)}</span>
+    </div></div>`;
+    return html;
+  }).join('');
+  scroll.querySelectorAll('[data-replay]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const idx = parseInt(btn.getAttribute('data-replay'),10);
+      speak(st.messages[idx].reply);
+    });
+  });
+  scroll.scrollTop = scroll.scrollHeight;
+  const last = st.messages[st.messages.length-1];
+  if(last && last.role==='assistant') speak(last.reply);
+}
+
+async function handleSend(){
+  if(sending) return;
+  const input = document.getElementById('chatInput');
+  const text = input.value.trim();
+  if(!text) return;
+  const s = SCENARIOS.find(x=>x.id===currentScenario);
+  const st = getScenarioState(currentScenario);
+  st.messages.push({role:'user', text});
+  input.value='';
+  renderMessages();
+  sending = true;
+  document.getElementById('sendBtn').disabled = true;
+  document.getElementById('typingIndicator').textContent = escapeHtml(s.role) + ' écrit...';
+  try{
+    const result = await callClaude(s, st.messages);
+    st.messages.push({role:'assistant', reply:result.reply, correction:result.correction, explanation:result.explanation_fr, errorTag:result.error_tag});
+    st.turns += 1;
+    if(result.correction && result.error_tag && ERROR_TAGS[result.error_tag]){
+      progress.errorTags[result.error_tag] = (progress.errorTags[result.error_tag]||0) + 1;
+    }
+    adjustSkillScore(result.correction ? -0.5 : 0.3);
+    await saveProgress();
+    renderMessages();
+    if(st.turns >= MIN_TURNS_FOR_EXERCISES){
+      const fb = document.getElementById('finishBtn');
+      if(fb) fb.disabled = false;
+    }
+  }catch(e){
+    st.messages.push({role:'assistant', reply:"Désolé, une erreur est survenue. Réessaie dans un instant.", correction:null, explanation:null});
+    renderMessages();
+  }finally{
+    sending = false;
+    document.getElementById('sendBtn').disabled = false;
+    document.getElementById('typingIndicator').textContent = '';
+  }
+}
+
+async function callClaude(scenario, historyMessages){
+  const tagList = Object.keys(ERROR_TAGS).map(t=>`"${t}"`).join(', ');
+  const systemPrompt = `You are role-playing as ${scenario.persona}, inside an English-learning app for a French-speaking beginner (A1-A2 level). Stay fully in character for the "${scenario.title}" scenario throughout.
+
+Rules:
+- Speak in short, simple English sentences (A1-A2 level).
+- After the learner's message, check it for English mistakes (grammar, vocabulary, word order).
+- Respond ONLY with a single JSON object, no markdown fences, no extra text, matching exactly this shape:
+{"correction": string or null, "explanation_fr": string or null, "error_tag": string or null, "reply": string}
+- "correction": if the learner's sentence had a mistake, put the corrected English sentence here. If it was already correct, use null.
+- "explanation_fr": a very short explanation in French (max 15 words) of what was fixed. null if no correction.
+- "error_tag": if there was a correction, classify the main mistake using EXACTLY one of these tags: [${tagList}]. Use "other" if none fits well. null if no correction.
+- "reply": your next line of dialogue in character, continuing the roleplay naturally (2-4 sentences max), simple English.
+- If the learner writes in French, gently encourage them in "explanation_fr" to try in English, and keep "reply" simple and inviting.
+- Never break character. Never mention you are an AI.`;
+
+  const apiMessages = historyMessages.map(m=>{
+    if(m.role==='user') return {role:'user', content:m.text};
+    return {role:'assistant', content: JSON.stringify({correction:m.correction, explanation_fr:m.explanation, error_tag:m.errorTag||null, reply:m.reply})};
+  });
+
+  const response = await fetch("/api/claude", {
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body: JSON.stringify({
+      max_tokens:1000,
+      system: systemPrompt,
+      messages: apiMessages
+    })
+  });
+  const data = await response.json();
+  const textBlock = (data.content||[]).find(c=>c.type==='text');
+  let raw = textBlock ? textBlock.text : '{}';
+  raw = raw.replace(/```json|```/g,'').trim();
+  let parsed;
+  try{ parsed = JSON.parse(raw); }
+  catch(e){ parsed = {correction:null, explanation_fr:null, error_tag:null, reply: raw || "Sorry, can you say that again?"}; }
+  if(typeof parsed.reply !== 'string') parsed.reply = "Sorry, can you say that again?";
+  return parsed;
+}
+
+async function resetConversation(){
+  const s = SCENARIOS.find(x=>x.id===currentScenario);
+  progress.scenarios[currentScenario] = { status:'in_progress', turns:0, messages:[{role:'assistant', reply:s.opening, correction:null, explanation:null}] };
+  await saveProgress();
+  renderScenario();
+}
+
+/* ============ EXERCISES ============ */
+function buildExercises(scenario){
+  const allVocab = [];
+  SCENARIOS.forEach(sc => sc.vocab.forEach(v => allVocab.push(v)));
+
+  function vocabQuestion(item){
+    const distractors = allVocab.filter(v=>v.fr!==item.fr);
+    shuffleArray(distractors);
+    const options = [item.fr, distractors[0].fr, distractors[1].fr, distractors[2].fr];
+    shuffleArray(options);
+    return { type:'vocab', en:item.en, correct:item.fr, options };
+  }
+  const vocabPool = [...scenario.vocab];
+  shuffleArray(vocabPool);
+  const vocabExercises = vocabPool.slice(0,2).map(vocabQuestion);
+
+  const correctionPool = [...scenario.correctionExercises];
+  shuffleArray(correctionPool);
+  const correctionExercises = correctionPool.slice(0,2).map(c=>({type:'correction', wrong:c.wrong, correct:c.correct, ok:!!c.ok}));
+
+  const pronunciationExercise = { type:'pronunciation', sentence: scenario.grammarEx };
+
+  return [...vocabExercises, ...correctionExercises, pronunciationExercise];
+}
+function shuffleArray(arr){
+  for(let i=arr.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [arr[i],arr[j]] = [arr[j],arr[i]];
+  }
+}
+function normalizeSentence(str){
+  return str.toLowerCase().replace(/[.,!?']/g,'').replace(/\s+/g,' ').trim();
+}
+function wordDiffHighlight(target, transcript){
+  const t = normalizeSentence(target).split(' ').filter(Boolean);
+  const s = normalizeSentence(transcript).split(' ').filter(Boolean);
+  const sCopy = [...s];
+  const result = t.map(word=>{
+    const idx = sCopy.indexOf(word);
+    if(idx!==-1){ sCopy.splice(idx,1); return {word, ok:true}; }
+    return {word, ok:false};
+  });
+  const matchedCount = result.filter(r=>r.ok).length;
+  const score = t.length ? matchedCount/t.length : 0;
+  return {result, score};
+}
+
+function startExercises(){
+  const s = SCENARIOS.find(x=>x.id===currentScenario);
+  exSession = { exercises: buildExercises(s), index:0, correctCount:0 };
+  renderExercise();
+}
+
+function renderExercise(){
+  const app = document.getElementById('app');
+  const total = exSession.exercises.length;
+  if(exSession.index >= total){
+    finishExercises();
+    return;
+  }
+  const ex = exSession.exercises[exSession.index];
+  app.innerHTML = `
+    <button class="back-btn" id="backBtn2">← Retour aux scénarios</button>
+    <div class="ex-wrap">
+      <div class="ex-progress">Exercice ${exSession.index+1} / ${total}</div>
+      <div class="ex-card" id="exCard"></div>
+    </div>
+  `;
+  document.getElementById('backBtn2').addEventListener('click', renderHome);
+  const card = document.getElementById('exCard');
+
+  if(ex.type==='vocab'){
+    card.innerHTML = `
+      <h4>Que veut dire « ${escapeHtml(ex.en)} » en français ?</h4>
+      <div class="ex-options">
+        ${ex.options.map((o,i)=>`<button class="ex-opt" data-i="${i}">${escapeHtml(o)}</button>`).join('')}
+      </div>
+      <div id="exFeedback"></div>
+      <div class="ex-actions"><span></span><button class="ex-btn hidden" id="nextBtn">Suivant →</button></div>
+    `;
+    card.querySelectorAll('.ex-opt').forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        card.querySelectorAll('.ex-opt').forEach(b=>b.disabled=true);
+        const chosen = ex.options[parseInt(btn.getAttribute('data-i'),10)];
+        const correct = chosen === ex.correct;
+        btn.classList.add(correct?'correct':'wrong');
+        if(!correct){
+          card.querySelectorAll('.ex-opt').forEach(b=>{ if(b.textContent===ex.correct) b.classList.add('correct'); });
+        }
+        if(correct) exSession.correctCount++;
+        document.getElementById('exFeedback').innerHTML = `<div class="ex-feedback ${correct?'good':'bad'}">${correct? 'Bonne réponse !' : 'La bonne réponse était : '+escapeHtml(ex.correct)}</div>`;
+        document.getElementById('nextBtn').classList.remove('hidden');
+      });
+    });
+    document.getElementById('nextBtn').addEventListener('click', ()=>{ exSession.index++; renderExercise(); });
+
+  }else if(ex.type==='correction'){
+    card.innerHTML = `
+      <h4>Corrige cette phrase si besoin (ou écris-la telle quelle si elle est déjà correcte) :</h4>
+      <p style="font-family:var(--font-mono);color:var(--amber);margin-bottom:14px;">${escapeHtml(ex.wrong)}</p>
+      <div class="ex-input-row">
+        <input type="text" id="exInput" placeholder="Ta version corrigée...">
+        <button class="ex-btn" id="checkBtn">Vérifier</button>
+      </div>
+      <div id="exFeedback"></div>
+      <div class="ex-actions"><span></span><button class="ex-btn hidden" id="nextBtn">Suivant →</button></div>
+    `;
+    const input = document.getElementById('exInput');
+    input.addEventListener('keydown', e=>{ if(e.key==='Enter') check(); });
+    document.getElementById('checkBtn').addEventListener('click', check);
+    function check(){
+      const val = normalizeSentence(input.value);
+      const correct = val === normalizeSentence(ex.correct);
+      if(correct) exSession.correctCount++;
+      document.getElementById('exFeedback').innerHTML = `<div class="ex-feedback ${correct?'good':'bad'}">${correct? 'Exactement !' : 'La version correcte : '+escapeHtml(ex.correct)}</div>`;
+      document.getElementById('nextBtn').classList.remove('hidden');
+      input.disabled = true;
+      document.getElementById('checkBtn').disabled = true;
+    }
+    document.getElementById('nextBtn').addEventListener('click', ()=>{ exSession.index++; renderExercise(); });
+
+  }else if(ex.type==='pronunciation'){
+    const micSupported = !!getRecognitionClass();
+    card.innerHTML = `
+      <h4>Écoute puis répète cette phrase à voix haute :</h4>
+      <div class="ex-target">${escapeHtml(ex.sentence)}</div>
+      <div class="ex-actions" style="margin-bottom:14px;">
+        <button class="ex-btn secondary" id="listenBtn">🔈 Écouter</button>
+        <button class="ex-btn ${micSupported?'':'hidden'}" id="repeatBtn">🎤 Répéter</button>
+      </div>
+      <div id="exFeedback"></div>
+      <div class="ex-actions"><span></span><button class="ex-btn hidden" id="nextBtn">Terminer →</button></div>
+    `;
+    document.getElementById('listenBtn').addEventListener('click', ()=> speak(ex.sentence));
+    if(micSupported){
+      document.getElementById('repeatBtn').addEventListener('click', ()=>{
+        const btn = document.getElementById('repeatBtn');
+        btn.textContent = '🎤 Écoute...';
+        startRecognition(
+          (transcript)=>{
+            btn.textContent = '🎤 Répéter';
+            const diff = wordDiffHighlight(ex.sentence, transcript);
+            const correct = diff.score >= 0.8;
+            if(correct) exSession.correctCount++;
+            adjustSkillScore(correct ? 1 : -0.3);
+            const highlighted = diff.result.map(r=>`<span style="color:${r.ok?'var(--sage)':'var(--coral)'}">${escapeHtml(r.word)}</span>`).join(' ');
+            let msg;
+            if(diff.score>=0.8) msg = 'Bien prononcé !';
+            else if(diff.score>=0.5) msg = 'Pas mal, quelques mots à travailler (en rouge).';
+            else msg = 'Réessaie, ou passe au suivant.';
+            document.getElementById('exFeedback').innerHTML = `<div class="ex-feedback ${correct?'good':'bad'}">Ce que le micro a compris : « ${escapeHtml(transcript)} »<br>${highlighted}<br>${msg}</div>`;
+            document.getElementById('nextBtn').classList.remove('hidden');
+          },
+          (err)=>{
+            btn.textContent = '🎤 Répéter';
+            document.getElementById('exFeedback').innerHTML = `<div class="ex-feedback bad">Micro indisponible sur ce navigateur.</div>`;
+            document.getElementById('nextBtn').classList.remove('hidden');
+          }
+        );
+      });
+    }else{
+      document.getElementById('exFeedback').innerHTML = `<div class="ex-feedback bad">Reconnaissance vocale non disponible : écoute la phrase et répète-la à voix haute pour toi-même.</div>`;
+      document.getElementById('nextBtn').classList.remove('hidden');
+    }
+    document.getElementById('nextBtn').addEventListener('click', ()=>{ exSession.index++; renderExercise(); });
+  }
+}
+
+async function finishExercises(){
+  const s = SCENARIOS.find(x=>x.id===currentScenario);
+  const st = getScenarioState(s.id);
+  st.status = 'completed';
+  const total = exSession.exercises.length;
+  const score = exSession.correctCount;
+  adjustSkillScore((score/total - 0.5) * 10);
+  await saveProgress();
+  const app = document.getElementById('app');
+  app.innerHTML = `
+    <button class="back-btn" id="backBtn3">← Retour aux scénarios</button>
+    <div class="ex-wrap">
+      <div class="ex-card ex-summary">
+        <div class="score">${score} / ${total}</div>
+        <p style="color:var(--text-muted);margin-bottom:18px;">Scénario « ${escapeHtml(s.title)} » validé.</p>
+        <button class="ex-btn" id="doneBtn">Retour aux scénarios</button>
+      </div>
+    </div>
+  `;
+  document.getElementById('backBtn3').addEventListener('click', renderHome);
+  document.getElementById('doneBtn').addEventListener('click', renderHome);
+}
+
+/* ============ LISTENING / READING / WRITING ============ */
+function renderSkillTab(container, kind, items, currentLevel, setLevelFn){
+  const levels = [{id:'debutant',label:'Débutant'},{id:'intermediaire',label:'Intermédiaire'},{id:'avance',label:'Avancé'}];
+  if(openSkillItem){
+    const item = items.find(i=>i.id===openSkillItem);
+    if(item){ renderSkillDetail(container, kind, item); return; }
+  }
+  container.innerHTML = `
+    <div class="sublevels">
+      ${levels.map(l=>`<button class="sublevel-btn ${currentLevel===l.id?'active':''}" data-lvl="${l.id}">${l.label}</button>`).join('')}
+    </div>
+    <div class="skill-list" id="skillList"></div>
+  `;
+  container.querySelectorAll('[data-lvl]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{ setLevelFn(btn.getAttribute('data-lvl')); renderHome(); });
+  });
+  const list = container.querySelector('#skillList');
+  const filtered = items.filter(i=>i.level===currentLevel);
+  list.innerHTML = filtered.length ? filtered.map(i=>`
+    <div class="skill-card" data-id="${i.id}">
+      <span>${escapeHtml(i.title)}</span>
+      <span class="lvl-badge">${escapeHtml(i.level)}</span>
+    </div>
+  `).join('') : `<p style="color:var(--text-muted);font-size:13.5px;">Rien à ce niveau pour l'instant.</p>`;
+  list.querySelectorAll('[data-id]').forEach(card=>{
+    card.addEventListener('click', ()=>{ openSkillItem = card.getAttribute('data-id'); renderHome(); });
+  });
+}
+
+function renderSkillDetail(container, kind, item){
+  let bodyHtml = '';
+  if(kind==='ecouter'){
+    bodyHtml = `
+      <div class="ex-actions" style="margin-bottom:16px;justify-content:flex-start;gap:10px;">
+        <button class="ex-btn secondary" id="playBtn">🔈 Écouter le dialogue</button>
+      </div>
+      <div id="questionsArea"></div>
+    `;
+  } else if(kind==='lire'){
+    bodyHtml = `
+      <p class="passage">${escapeHtml(item.text)}</p>
+      <div id="questionsArea"></div>
+    `;
+  } else if(kind==='ecrire'){
+    bodyHtml = `
+      <p style="margin-bottom:14px;">${escapeHtml(item.prompt)}</p>
+      <textarea class="writing-textarea" id="writingInput" placeholder="${escapeHtml(item.placeholder)}"></textarea>
+      <div class="ex-actions" style="margin-top:12px;">
+        <span></span>
+        <button class="ex-btn" id="correctBtn">Faire corriger</button>
+      </div>
+      <div id="writingFeedback"></div>
+    `;
+  }
+  container.innerHTML = `
+    <button class="back-btn" id="backSkillBtn">← Retour à la liste</button>
+    <div class="skill-detail">
+      <h3 style="margin-top:0;">${escapeHtml(item.title)}</h3>
+      ${bodyHtml}
+    </div>
+  `;
+  document.getElementById('backSkillBtn').addEventListener('click', ()=>{ openSkillItem=null; renderHome(); });
+  if(kind==='ecouter'){
+    document.getElementById('playBtn').addEventListener('click', ()=> speak(item.text));
+    renderComprehensionQuestions(item);
+  } else if(kind==='lire'){
+    renderComprehensionQuestions(item);
+  } else if(kind==='ecrire'){
+    document.getElementById('correctBtn').addEventListener('click', ()=> submitWriting(item));
+  }
+}
+
+function renderComprehensionQuestions(item){
+  const area = document.getElementById('questionsArea');
+  area.innerHTML = item.questions.map((q,qi)=>`
+    <div style="margin-bottom:18px;">
+      <p style="font-weight:500;margin-bottom:8px;">${qi+1}. ${escapeHtml(q.q)}</p>
+      <div class="ex-options">
+        ${q.options.map((o,oi)=>`<button class="ex-opt" data-qi="${qi}" data-oi="${oi}">${escapeHtml(o)}</button>`).join('')}
+      </div>
+    </div>
+  `).join('');
+  area.querySelectorAll('.ex-opt').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const qi = parseInt(btn.getAttribute('data-qi'),10);
+      const oi = parseInt(btn.getAttribute('data-oi'),10);
+      const q = item.questions[qi];
+      const group = area.querySelectorAll(`[data-qi="${qi}"]`);
+      group.forEach(b=>b.disabled=true);
+      const correct = oi === q.correct;
+      btn.classList.add(correct?'correct':'wrong');
+      if(!correct) group[q.correct].classList.add('correct');
+      adjustSkillScore(correct ? 2 : -1);
+    });
+  });
+}
+
+async function submitWriting(item){
+  const input = document.getElementById('writingInput');
+  const text = input.value.trim();
+  if(!text) return;
+  const btn = document.getElementById('correctBtn');
+  btn.disabled = true;
+  btn.textContent = 'Correction en cours...';
+  const fb = document.getElementById('writingFeedback');
+  fb.innerHTML = '';
+  try{
+    const result = await callWritingFeedback(item, text);
+    adjustSkillScore((result.score - 3) * 2);
+    fb.innerHTML = `
+      <div class="writing-feedback">
+        <span class="score-pill">${result.score} / 5</span>
+        <div class="corrected">${escapeHtml(result.corrected)}</div>
+        <div>${escapeHtml(result.feedback_fr)}</div>
+      </div>
+    `;
+  }catch(e){
+    fb.innerHTML = `<div class="ex-feedback bad">Désolé, la correction a échoué. Réessaie.</div>`;
+  }finally{
+    btn.disabled = false;
+    btn.textContent = 'Faire corriger';
+  }
+}
+
+async function callWritingFeedback(item, text){
+  const systemPrompt = `You are an English writing tutor for a French-speaking A1-B1 learner. The learner was asked to: "${item.prompt}". Review their text.
+Respond ONLY with a single JSON object, no markdown fences, no extra text, matching exactly this shape:
+{"corrected": string, "feedback_fr": string, "score": integer}
+- "corrected": a corrected version of their text in natural English, keeping their ideas and length similar.
+- "feedback_fr": 3-5 sentences in French, encouraging tone, explaining the main strengths and the 1-2 most important things to improve.
+- "score": an integer from 1 to 5 rating the overall quality for their apparent level.`;
+  const response = await fetch("/api/claude", {
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body: JSON.stringify({
+      max_tokens:1000,
+      system: systemPrompt,
+      messages: [{role:'user', content:text}]
+    })
+  });
+  const data = await response.json();
+  const textBlock = (data.content||[]).find(c=>c.type==='text');
+  let raw = textBlock ? textBlock.text : '{}';
+  raw = raw.replace(/```json|```/g,'').trim();
+  let parsed;
+  try{ parsed = JSON.parse(raw); }
+  catch(e){ parsed = {corrected:text, feedback_fr:"Désolé, je n'ai pas pu analyser ta réponse en détail cette fois.", score:3}; }
+  if(typeof parsed.score !== 'number') parsed.score = 3;
+  return parsed;
+}
+
+/* ============ REVIEW (SPACED REPETITION) ============ */
+function renderReviewTab(container){
+  const due = dueWords();
+  reviewSession = { queue: due, index:0 };
+  container.innerHTML = `<div class="flash-wrap" id="flashWrap"></div>`;
+  renderFlashcard();
+  renderErrorDashboard(container);
+}
+
+function renderFlashcard(){
+  const wrap = document.getElementById('flashWrap');
+  if(!wrap) return;
+  if(!reviewSession || reviewSession.index >= reviewSession.queue.length){
+    wrap.innerHTML = `<div class="review-empty">Rien à réviser pour l'instant. Reviens demain, ou coche de nouveaux mots dans les scénarios !</div>`;
+    return;
+  }
+  const item = reviewSession.queue[reviewSession.index];
+  wrap.innerHTML = `
+    <p style="text-align:center;color:var(--text-muted);font-family:var(--font-mono);font-size:12px;margin-bottom:10px;">Carte ${reviewSession.index+1} / ${reviewSession.queue.length}</p>
+    <div class="flashcard" id="flashCard">
+      <span>${escapeHtml(item.en)}</span>
+      <span class="fr-side hidden" id="frSide">${escapeHtml(item.fr)}</span>
+    </div>
+    <div class="flash-actions hidden" id="flashActions">
+      <button class="flash-btn hard" id="hardBtn">Difficile</button>
+      <button class="flash-btn easy" id="easyBtn">Facile</button>
+    </div>
+    <p style="text-align:center;color:var(--text-muted);font-size:12.5px;" id="flipHint">Clique sur la carte pour voir la traduction</p>
+  `;
+  document.getElementById('flashCard').addEventListener('click', ()=>{
+    document.getElementById('frSide').classList.remove('hidden');
+    document.getElementById('flashActions').classList.remove('hidden');
+    document.getElementById('flipHint').classList.add('hidden');
+  });
+  document.getElementById('hardBtn').addEventListener('click', ()=>{ reviewAnswer(item.en, false); reviewSession.index++; renderFlashcard(); });
+  document.getElementById('easyBtn').addEventListener('click', ()=>{ reviewAnswer(item.en, true); reviewSession.index++; renderFlashcard(); });
+}
+
+function renderErrorDashboard(container){
+  const entries = Object.entries(progress.errorTags).filter(([tag])=>ERROR_TAGS[tag]).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  const dash = document.createElement('div');
+  dash.className = 'error-dash';
+  if(entries.length===0){
+    dash.innerHTML = `<h3 style="margin:0 0 6px;">Tes erreurs fréquentes</h3><p style="color:var(--text-muted);font-size:13px;margin:0;">Pas encore assez de données. Continue les conversations !</p>`;
+  }else{
+    dash.innerHTML = `
+      <h3 style="margin:0 0 6px;">Tes erreurs fréquentes</h3>
+      ${entries.map(([tag,count])=>{
+        const meta = ERROR_TAGS[tag];
+        return `<div class="error-row"><span><span class="count">${count}×</span>${escapeHtml(meta.label)}</span>${meta.lessonId ? `<button data-tag="${tag}">Revoir la leçon</button>` : ''}</div>`;
+      }).join('')}
+    `;
+  }
+  container.appendChild(dash);
+  dash.querySelectorAll('[data-tag]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const tag = btn.getAttribute('data-tag');
+      const meta = ERROR_TAGS[tag];
+      activeTab = 'grammaire'; grammarMode = 'lecons'; grammarLevel = meta.level; openLessons = {[meta.lessonId]:true};
+      renderHome();
+    });
+  });
+}
+
+/* ============ LEVEL TEST ============ */
+function startLevelTest(){
+  const picks = [];
+  ['easy','medium','hard'].forEach(tier=>{
+    const pool = [...LEVEL_TEST_POOL[tier]];
+    shuffleArray(pool);
+    picks.push(...pool.slice(0, TEST_PER_TIER));
+  });
+  shuffleArray(picks);
+  levelTestSession = { questions: picks, index:0, correct:0 };
+  renderLevelTestQuestion();
+}
+
+function renderLevelTestQuestion(){
+  const app = document.getElementById('app');
+  const total = levelTestSession.questions.length;
+  if(levelTestSession.index >= total){ finishLevelTest(); return; }
+  const q = levelTestSession.questions[levelTestSession.index];
+  app.innerHTML = `
+    <div class="ex-wrap">
+      <div class="ex-progress">Test de niveau — question ${levelTestSession.index+1} / ${total}</div>
+      <div class="ex-card">
+        <h4>${escapeHtml(q.q)}</h4>
+        <div class="ex-options">
+          ${q.options.map((o,i)=>`<button class="ex-opt" data-i="${i}">${escapeHtml(o)}</button>`).join('')}
+        </div>
+      </div>
+    </div>
+  `;
+  document.querySelectorAll('.ex-opt').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      document.querySelectorAll('.ex-opt').forEach(b=>b.disabled=true);
+      const chosen = parseInt(btn.getAttribute('data-i'),10);
+      const correct = chosen === q.correct;
+      btn.classList.add(correct?'correct':'wrong');
+      if(!correct) document.querySelectorAll('.ex-opt')[q.correct].classList.add('correct');
+      if(correct) levelTestSession.correct++;
+      setTimeout(()=>{ levelTestSession.index++; renderLevelTestQuestion(); }, 700);
+    });
+  });
+}
+
+async function finishLevelTest(){
+  const total = levelTestSession.questions.length;
+  const score = levelTestSession.correct;
+  const testPercent = (score/total)*100;
+  progress.skillScore = Math.round(progress.skillScore*0.3 + testPercent*0.7);
+  progress.levelTestDone = true;
+  await saveProgress();
+  const level = levelFromScore(progress.skillScore);
+  const labels = {debutant:'Débutant', intermediaire:'Intermédiaire', avance:'Avancé'};
+  const app = document.getElementById('app');
+  app.innerHTML = `
+    <div class="ex-wrap">
+      <div class="ex-card ex-summary">
+        <div class="score">${score} / ${total}</div>
+        <p style="color:var(--text-muted);margin-bottom:8px;">Niveau actuel : <b style="color:var(--amber);">${labels[level]}</b></p>
+        <p style="color:var(--text-muted);margin-bottom:18px;font-size:13px;">Ce niveau continuera de bouger selon tes résultats aux exercices, à l'écoute, la lecture et l'écriture.</p>
+        <button class="ex-btn" id="doneTestBtn">Retour à l'accueil</button>
+      </div>
+    </div>
+  `;
+  document.getElementById('doneTestBtn').addEventListener('click', renderHome);
+}
+
+/* ============ INIT ============ */
+(async function init(){
+  progress = await loadProgress();
+  renderHome();
+})();
+</script>
+</body>
+</html>
